@@ -16,7 +16,9 @@ Pocketful — a SwiftUI iOS app (no UIKit). Single Xcode project (`pocketful-ios
 
 ## Working in this repo
 
-- There is no test target, linter, or CI configured — don't assume `xcodebuild test`, SwiftLint, or SwiftFormat exist. No build verification step is required before considering a change done.
+- Read `PRODUCT.md` before planning a feature or suggesting what to work on next. It holds the app's goals, core loop, and roadmap.
+- There is no test target, linter, or CI configured — don't assume `xcodebuild test`, SwiftLint, or SwiftFormat exist.
+- Before calling a change done, build it and run it in the simulator (see "Manual test pass" below). If Xcode or the simulator isn't available, say so plainly and list what wasn't checked.
 - No strong git branch/commit conventions yet (single `main` branch, early-stage repo).
 
 ## Code review
