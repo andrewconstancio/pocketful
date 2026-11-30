@@ -30,9 +30,12 @@ struct TreeCanvasView: View, Animatable {
         GeometryReader { proxy in
             let viewport = TreeViewport(size: proxy.size, bounds: layout.bounds, camera: camera)
             ZStack {
+                TreeSceneryView(viewport: viewport)
                 Canvas { context, _ in
                     drawTree(in: context, viewport: viewport)
                 }
+                TreeCrittersView(viewport: viewport)
+                TreeWildlifeView(viewport: viewport)
                 cards(viewport: viewport)
             }
         }
