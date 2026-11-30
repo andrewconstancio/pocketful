@@ -69,7 +69,8 @@ final class AppDependencies {
             dailyThoughtService: dailyThoughtService,
             savedThoughtsService: savedThoughtsService,
             insightsService: insightsService,
-            reflectionsService: reflectionsService
+            reflectionsService: reflectionsService,
+            journalService: journalService
         )
     }
 

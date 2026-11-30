@@ -18,6 +18,9 @@ final class HomeViewModel {
     /// Reads each insight's reflections, for the counts on the home rows.
     private let reflectionsService: ReflectionsServicing
 
+    /// Reads the user's journal entries, for the latest-entry card and the week dots.
+    private let journalService: JournalServicing
+
     /// The thought shown in the "Today's Thought" card.
     private(set) var todaysThought: DailyThought?
 
@@ -51,6 +54,24 @@ final class HomeViewModel {
     /// Each insight's reflection count and last date, keyed by insight ID; an insight is missing until its fetch finishes.
     private(set) var reflectionActivity: [String: ReflectionActivity] = [:]
 
+    /// Whether every insight's reflections have been fetched once, so cards built from them don't flicker while loading.
+    private(set) var hasLoadedReflectionActivity = false
+
+    /// The start of each day the user reflected on any insight.
+    private var reflectionDays: Set<Date> = []
+
+    /// The start of each day the user wrote a journal entry.
+    private var journalDays: Set<Date> = []
+
+    /// The newest journal entry; nil if there are none.
+    private(set) var latestJournalEntry: JournalEntry?
+
+    /// Whether journal entries have loaded once, even if that failed.
+    private(set) var hasLoadedJournal = false
+
+    /// The user's running total of water points; nil until it loads.
+    private(set) var waterPoints: Int?
+
     /// Shown when the model can't write a thought, so the card is never blank.
     private static let backupThought = DailyThought(
         thought: "Progress doesn't always look like a big leap. Small, consistent actions still move you forward.",
@@ -62,13 +83,15 @@ final class HomeViewModel {
         dailyThoughtService: DailyThoughtServicing,
         savedThoughtsService: SavedThoughtsServicing,
         insightsService: InsightsServicing,
-        reflectionsService: ReflectionsServicing
+        reflectionsService: ReflectionsServicing,
+        journalService: JournalServicing
     ) {
         self.authService = authService
         self.dailyThoughtService = dailyThoughtService
         self.savedThoughtsService = savedThoughtsService
         self.insightsService = insightsService
         self.reflectionsService = reflectionsService
+        self.journalService = journalService
     }
 
     /// Shows today's saved thought right away; otherwise, once insights have loaded, picks a new one and types it out.
@@ -177,12 +200,79 @@ final class HomeViewModel {
     /// Reloads every insight's reflection count and last date, so the rows are up to date after the user adds a reflection.
     func loadReflectionActivity() async {
         guard let uid = authService.currentUserId else { return }
+        var days: Set<Date> = []
         for savedInsight in insights {
             // A failed fetch only leaves that row without its count, which isn't worth an alert.
             guard let reflections = try? await reflectionsService.fetchReflections(insightID: savedInsight.id, uid: uid) else { continue }
             // Reflections come back newest first.
             reflectionActivity[savedInsight.id] = ReflectionActivity(count: reflections.count, lastReflectedAt: reflections.first?.createdAt)
+            days.formUnion(reflections.map { Calendar.current.startOfDay(for: $0.createdAt) })
         }
+        reflectionDays = days
+        hasLoadedReflectionActivity = true
+    }
+
+    /// Loads the newest journal entry and the days the user journaled.
+    func loadJournalEntries() async {
+        guard let uid = authService.currentUserId else { return }
+        defer { hasLoadedJournal = true }
+        // A failed load only leaves the journal card empty, which isn't worth an alert.
+        guard let entries = try? await journalService.fetchEntries(uid: uid) else { return }
+        // Entries come back newest first.
+        latestJournalEntry = entries.first
+        journalDays = Set(entries.map { Calendar.current.startOfDay(for: $0.createdAt) })
+    }
+
+    /// Loads the water points shown on the tree card.
+    func loadWaterPoints() async {
+        guard let uid = authService.currentUserId else { return }
+        // A failed load only hides the number, which isn't worth an alert.
+        waterPoints = try? await reflectionsService.fetchWaterPoints(uid: uid)
+    }
+
+    /// The start of each day the user reflected or journaled.
+    var activeDays: Set<Date> {
+        reflectionDays.union(journalDays)
+    }
+
+    /// The seven days of this week, starting on the first weekday for the user's region.
+    var daysThisWeek: [Date] {
+        let calendar = Calendar.current
+        guard let week = calendar.dateInterval(of: .weekOfYear, for: .now) else { return [] }
+        return (0..<7).compactMap { calendar.date(byAdding: .day, value: $0, to: week.start) }
+    }
+
+    /// How many days in a row the user has reflected or journaled; nil until both have loaded.
+    var currentStreak: Int? {
+        guard hasLoadedReflectionActivity, hasLoadedJournal else { return nil }
+        let calendar = Calendar.current
+        var day = calendar.startOfDay(for: .now)
+        // Today isn't over yet, so a streak that ran through yesterday still counts.
+        if !activeDays.contains(day), let yesterday = calendar.date(byAdding: .day, value: -1, to: day) {
+            day = yesterday
+        }
+        var streak = 0
+        while activeDays.contains(day) {
+            streak += 1
+            guard let previousDay = calendar.date(byAdding: .day, value: -1, to: day) else { break }
+            day = previousDay
+        }
+        return streak
+    }
+
+    /// Every reflection across the user's current insights.
+    var totalReflectionCount: Int {
+        insights.compactMap { reflectionActivity[$0.id]?.count }.reduce(0, +)
+    }
+
+    /// The insight the user has gone longest without reflecting on (never-reflected ones first); nil if all were reflected on today.
+    var insightToRevisit: SavedInsight? {
+        guard hasLoadedReflectionActivity else { return nil }
+        return insights
+            .filter { reflectionActivity[$0.id]?.reflectedToday == false }
+            .min { first, second in
+                (reflectionActivity[first.id]?.lastReflectedAt ?? .distantPast) < (reflectionActivity[second.id]?.lastReflectedAt ?? .distantPast)
+            }
     }
 
     /// Adds an insight the user just saved to the end of the home list.

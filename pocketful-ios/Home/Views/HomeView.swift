@@ -27,8 +27,43 @@ struct HomeView: View {
             VStack {
                 header
                 Spacer().frame(height: 20)
+
+                WeekActivityView(
+                    days: homeViewModel.daysThisWeek,
+                    activeDays: homeViewModel.activeDays,
+                    streak: homeViewModel.currentStreak
+                )
+                .dashedOutline()
+                .padding(.bottom, 12)
+
                 TodaysThoughtView(homeViewModel: homeViewModel)
                     .dashedOutline()
+
+                if let savedInsight = homeViewModel.insightToRevisit {
+                    RevisitInsightView(
+                        savedInsight: savedInsight,
+                        lastReflectedAt: homeViewModel.reflectionActivity[savedInsight.id]?.lastReflectedAt
+                    )
+                    .dashedOutline()
+                    .padding(.top, 12)
+                }
+
+                HStack(spacing: 12) {
+                    TreeProgressCardView(
+                        reflectionCount: homeViewModel.totalReflectionCount,
+                        waterPoints: homeViewModel.waterPoints
+                    )
+                    .dashedOutline()
+
+                    LatestJournalEntryView(
+                        entry: homeViewModel.latestJournalEntry,
+                        isLoaded: homeViewModel.hasLoadedJournal
+                    )
+                    .dashedOutline()
+                }
+                // Lets both cards stretch to the taller one's height.
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 12)
 
                 InsightsListView(
                     isLoaded: homeViewModel.hasLoadedInsights,
@@ -73,6 +108,8 @@ struct HomeView: View {
                 await homeViewModel.loadTodaysThoughtSavedState()
                 await homeViewModel.loadInsights()
                 await homeViewModel.loadReflectionActivity()
+                await homeViewModel.loadJournalEntries()
+                await homeViewModel.loadWaterPoints()
             }
         }
     }

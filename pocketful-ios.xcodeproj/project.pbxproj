@@ -14,6 +14,10 @@
 		1C0125C4308E940B0089119A /* GoogleSignInSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 1C0125C3308E940B0089119A /* GoogleSignInSwift */; };
 		1C0125C6308EDB880089119A /* UserService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C0125C5308EDB830089119A /* UserService.swift */; };
 		1C0125C9308EE8800089119A /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C0125C8308EE8800089119A /* HomeView.swift */; };
+		1CA0B00030C0000100AA0002 /* WeekActivityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CA0B00030C0000100AA0001 /* WeekActivityView.swift */; };
+		1CA0B00130C0000100AA0002 /* RevisitInsightView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CA0B00130C0000100AA0001 /* RevisitInsightView.swift */; };
+		1CA0B00230C0000100AA0002 /* TreeProgressCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CA0B00230C0000100AA0001 /* TreeProgressCardView.swift */; };
+		1CA0B00330C0000100AA0002 /* LatestJournalEntryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CA0B00330C0000100AA0001 /* LatestJournalEntryView.swift */; };
 		1C0125CB308EE8800089119A /* TodaysThoughtTextView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C0125CA308EE8800089119A /* TodaysThoughtTextView.swift */; };
 		1C0125CB308EE8C30089119A /* HomeViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C0125CA308EE8BE0089119A /* HomeViewModel.swift */; };
 		1C0125CD308EE8800089119A /* InsightsListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C0125CC308EE8800089119A /* InsightsListView.swift */; };
@@ -124,6 +128,10 @@
 		1C0125BE308E92D90089119A /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		1C0125C5308EDB830089119A /* UserService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserService.swift; sourceTree = "<group>"; };
 		1C0125C8308EE8800089119A /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		1CA0B00030C0000100AA0001 /* WeekActivityView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeekActivityView.swift; sourceTree = "<group>"; };
+		1CA0B00130C0000100AA0001 /* RevisitInsightView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RevisitInsightView.swift; sourceTree = "<group>"; };
+		1CA0B00230C0000100AA0001 /* TreeProgressCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TreeProgressCardView.swift; sourceTree = "<group>"; };
+		1CA0B00330C0000100AA0001 /* LatestJournalEntryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LatestJournalEntryView.swift; sourceTree = "<group>"; };
 		1C0125CA308EE8800089119A /* TodaysThoughtTextView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodaysThoughtTextView.swift; sourceTree = "<group>"; };
 		1C0125CA308EE8BE0089119A /* HomeViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeViewModel.swift; sourceTree = "<group>"; };
 		1C0125CC308EE8800089119A /* InsightsListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsightsListView.swift; sourceTree = "<group>"; };
@@ -272,6 +280,10 @@
 			isa = PBXGroup;
 			children = (
 				1C0125C8308EE8800089119A /* HomeView.swift */,
+				1CA0B00030C0000100AA0001 /* WeekActivityView.swift */,
+				1CA0B00130C0000100AA0001 /* RevisitInsightView.swift */,
+				1CA0B00230C0000100AA0001 /* TreeProgressCardView.swift */,
+				1CA0B00330C0000100AA0001 /* LatestJournalEntryView.swift */,
 				1C0125CA308EE8800089119A /* TodaysThoughtTextView.swift */,
 				7A3F91E2B4C5D6E7F8091A2B /* TodaysThoughtPlaceholderView.swift */,
 				1C0125CC308EE8800089119A /* InsightsListView.swift */,
@@ -701,6 +713,10 @@
 				1C54F60E3090D43F00BF093F /* Alerts.swift in Sources */,
 				1CD0A0023100000000AA0002 /* ToastView.swift in Sources */,
 				1C0125C9308EE8800089119A /* HomeView.swift in Sources */,
+				1CA0B00030C0000100AA0002 /* WeekActivityView.swift in Sources */,
+				1CA0B00130C0000100AA0002 /* RevisitInsightView.swift in Sources */,
+				1CA0B00230C0000100AA0002 /* TreeProgressCardView.swift in Sources */,
+				1CA0B00330C0000100AA0002 /* LatestJournalEntryView.swift in Sources */,
 				1C0125CB308EE8800089119A /* TodaysThoughtTextView.swift in Sources */,
 				7A3F91E2B4C5D6E7F8091A2C /* TodaysThoughtPlaceholderView.swift in Sources */,
 				1C0125CD308EE8800089119A /* InsightsListView.swift in Sources */,
