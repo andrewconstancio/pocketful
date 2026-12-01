@@ -22,6 +22,7 @@ struct TreeGrowthPreview: View {
             TreeReflection(
                 id: "\(slot)",
                 createdAt: Date.now.addingTimeInterval(Double(slot - count) * 86_400),
+                content: .text("Took a slow walk after lunch."),
                 savedInsight: Self.sampleInsight,
                 treeSlot: slot,
                 waterPoints: 10

@@ -95,7 +95,7 @@ struct JournalItemRow: View {
                 .lineLimit(3)
         case .voice(let clip):
             Label {
-                Text("Voice reflection · \(Duration.seconds(clip.duration).formatted(.time(pattern: .minuteSecond)))")
+                Text("Voice reflection · \(clip.formattedDuration)")
             } icon: {
                 Image(systemName: "waveform")
             }

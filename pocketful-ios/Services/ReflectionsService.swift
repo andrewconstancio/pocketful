@@ -137,7 +137,8 @@ final class ReflectionsService: ReflectionsServicing {
             try await storage.reference(withPath: clip.audioPath).delete()
         }
         try await reflectionsCollection(insightID: insightID, uid: uid).document(reflection.id).delete()
-        try FileManager.default.removeItem(at: cachedAudioURL(reflectionID: reflection.id))
+        // Typed reflections and unplayed voice ones have no downloaded copy, so a missing file is fine.
+        try? FileManager.default.removeItem(at: cachedAudioURL(reflectionID: reflection.id))
     }
 
     /// How many tree slots the user has been given so far, which is how much their tree has grown.

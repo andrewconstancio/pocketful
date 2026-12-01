@@ -51,7 +51,14 @@ final class TreeViewModel {
 
             reflections = loaded.compactMap { item in
                 guard let slot = item.reflection.treeSlot ?? newSlots[item.reflection.id] else { return nil }
-                return TreeReflection(id: item.reflection.id, createdAt: item.reflection.createdAt, savedInsight: item.savedInsight, treeSlot: slot, waterPoints: item.reflection.waterPoints)
+                return TreeReflection(
+                    id: item.reflection.id,
+                    createdAt: item.reflection.createdAt,
+                    content: item.reflection.content,
+                    savedInsight: item.savedInsight,
+                    treeSlot: slot,
+                    waterPoints: item.reflection.waterPoints
+                )
             }
 
             // The saved count only goes up, so deleting a reflection doesn't shrink the tree.

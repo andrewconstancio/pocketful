@@ -40,6 +40,11 @@ struct VoiceClip: Equatable {
 
     /// Volume bars (0 to 1) for drawing the recording's shape; empty for older reflections saved without one.
     let waveform: [Float]
+
+    /// The length as minutes and seconds, like "0:42".
+    var formattedDuration: String {
+        Duration.seconds(duration).formatted(.time(pattern: .minuteSecond))
+    }
 }
 
 /// Where a reflection's Firestore document lives.

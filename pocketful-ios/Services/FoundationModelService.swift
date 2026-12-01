@@ -66,9 +66,6 @@ final class FoundationModelService: FoundationModelServicing {
         guard isAvailable else { throw FoundationModelError.modelUnavailable }
 
         let session = LanguageModelSession(model: model, instructions: Self.insightsInstructions)
-        
-        print("answers.promptAnswersText \(answers.promptAnswersText)")
-        
         let response = try await session.respond(to: answers.promptAnswersText, generating: OnboardingInsights.self, options: Self.insightsOptions)
         return OnboardingInsights(insights: response.content.insights.map(keepingFirstReminderPhrase))
     }
