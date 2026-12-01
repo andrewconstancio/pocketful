@@ -9,6 +9,20 @@ struct TreeCamera: Equatable {
 
     static let minScale: CGFloat = 0.8
     static let maxScale: CGFloat = 14
+    /// The closest the opening view ever starts.
+    private static let minStartingScale: CGFloat = 1.5
+    /// The opening view shows at most this many tree units across, so a big tree spills off the screen.
+    private static let startingVisibleTreeWidth: CGFloat = 600
+
+    /// The view the tab opens on: zoomed in with the base of the trunk kept in place, so a big tree fills the screen and runs off the edges.
+    static func starting(bounds: CGRect, size: CGSize) -> TreeCamera {
+        var camera = TreeCamera()
+        let wholeTree = TreeViewport(size: size, bounds: bounds, camera: camera)
+        guard wholeTree.pointsPerUnit > 0 else { return camera }
+        let scaleForStartingWidth = size.width / startingVisibleTreeWidth / wholeTree.pointsPerUnit
+        camera.zoom(by: max(minStartingScale, scaleForStartingWidth), around: wholeTree.screenPoint(for: .zero), in: size)
+        return camera
+    }
 
     /// Zooms while keeping the spot under `anchor` (like the user's fingers) in the same place on screen.
     mutating func zoom(by factor: CGFloat, around anchor: CGPoint, in size: CGSize) {

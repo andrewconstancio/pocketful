@@ -30,6 +30,13 @@ struct TreeView: View {
                 }
                 // Only the tree blurs while loading; the stats and zoom buttons stay sharp.
                 .blur(radius: viewModel.isLoading ? 12 : 0)
+                // Open zoomed in every time the tab appears, and again once the real tree loads in.
+                .onAppear {
+                    camera = .starting(bounds: viewModel.layout.bounds, size: proxy.size)
+                }
+                .onChange(of: viewModel.layout.bounds) { _, newBounds in
+                    camera = .starting(bounds: newBounds, size: proxy.size)
+                }
                 .contentShape(Rectangle())
                 .gesture(dragGesture(in: proxy.size))
                 .simultaneousGesture(pinchGesture(in: proxy.size))
@@ -46,7 +53,7 @@ struct TreeView: View {
                         onZoomOut: { zoomFromCenter(by: 1 / 1.6, in: proxy.size) },
                         onRecenter: {
                             withAnimation(.spring(duration: 0.5)) {
-                                camera = TreeCamera()
+                                camera = .starting(bounds: viewModel.layout.bounds, size: proxy.size)
                             }
                         }
                     )
@@ -68,10 +75,6 @@ struct TreeView: View {
             .clipped()
         }
         .background(.appBackground)
-        // Start zoomed out on the whole tree every time the tab is opened or the user comes back from a reflection.
-        .onAppear {
-            camera = TreeCamera()
-        }
         .task {
             await viewModel.loadReflections()
         }

@@ -14,13 +14,28 @@ enum TreeBark {
 
     /// A branch outline that narrows from `startWidth` to `endWidth`.
     static func outline(of branch: TreeBranch, startWidth: CGFloat, endWidth: CGFloat) -> Path {
-        strip(of: branch, startWidth: startWidth, endWidth: endWidth, from: -1, to: 1)
+        strip(of: branch, startWidth: startWidth, endWidth: endWidth, from: { _ in -1 }, to: { _ in 1 })
     }
 
     /// A darker strip down the side facing away from the light (the light comes from the upper left), so branches look round.
-    static func shade(of branch: TreeBranch, startWidth: CGFloat, endWidth: CGFloat) -> Path {
+    /// A faded end narrows the strip to nothing, so it blends into the branch it joins instead of ending in a hard square edge.
+    static func shade(of branch: TreeBranch, startWidth: CGFloat, endWidth: CGFloat, fadesIn: Bool = false, fadesOut: Bool = false) -> Path {
         let side = shadedSide(of: branch)
-        return strip(of: branch, startWidth: startWidth, endWidth: endWidth, from: side * 0.2, to: side)
+        let fadeLength: CGFloat = 0.25
+        func innerEdge(at t: CGFloat) -> CGFloat {
+            var depth: CGFloat = 1
+            if fadesIn { depth = min(depth, smoothStep(t / fadeLength)) }
+            if fadesOut { depth = min(depth, smoothStep((1 - t) / fadeLength)) }
+            // Covers the outer 80% of the half-width at full depth, shrinking toward the outer edge where it fades.
+            return side * (1 - 0.8 * depth)
+        }
+        return strip(of: branch, startWidth: startWidth, endWidth: endWidth, from: innerEdge, to: { _ in side })
+    }
+
+    /// 0 at or below 0, 1 at or above 1, with an S-curve between so fades start and finish gently.
+    private static func smoothStep(_ x: CGFloat) -> CGFloat {
+        let clamped = min(max(x, 0), 1)
+        return clamped * clamped * (3 - 2 * clamped)
     }
 
     /// Thin wavy lines running along thicker branches. Each branch has its own seed, so its grain stays the same as the tree grows.
@@ -67,7 +82,7 @@ enum TreeBark {
             let start = CGPoint(x: rootShape.side * trunkWidth * random(0.05...0.25), y: -trunkWidth * random(0.3...0.5))
             let end = CGPoint(x: rootShape.side * length, y: random(3...8))
             let control = CGPoint(x: rootShape.side * length * 0.4, y: end.y - trunkWidth * 0.15)
-            let shape = TreeBranch(id: -1 - index, parentID: nil, depth: 0, start: start, control: control, end: end, distanceFromRoot: 0)
+            let shape = TreeBranch(id: -1 - index, parentID: nil, sproutFraction: 0, depth: 0, start: start, control: control, end: end, distanceFromRoot: 0)
             return Root(shape: shape, startWidth: trunkWidth * random(0.35...0.5), endWidth: 1.5)
         }
     }
@@ -107,7 +122,7 @@ enum TreeBark {
     }
 
     /// 1 or -1: which side of the branch faces down and to the right, away from the light.
-    private static func shadedSide(of branch: TreeBranch) -> CGFloat {
+    static func shadedSide(of branch: TreeBranch) -> CGFloat {
         let angle = branch.direction(at: 0.5)
         return (-sin(angle) + cos(angle) * 0.5) >= 0 ? 1 : -1
     }
@@ -134,14 +149,17 @@ enum TreeBark {
     }
 
     /// The area between two lines that run along the branch, where -1 and 1 are its two edges and 0 is its center line.
-    private static func strip(of branch: TreeBranch, startWidth: CGFloat, endWidth: CGFloat, from firstSide: CGFloat, to secondSide: CGFloat) -> Path {
-        let steps = 8
-        // Always walk the higher side forward and the lower side back, so every strip winds the same way.
-        let higherSide = max(firstSide, secondSide)
-        let lowerSide = min(firstSide, secondSide)
+    /// The sides can change along the branch, so each is given as a function of `t`.
+    private static func strip(of branch: TreeBranch, startWidth: CGFloat, endWidth: CGFloat, from firstSide: (CGFloat) -> CGFloat, to secondSide: (CGFloat) -> CGFloat) -> Path {
+        let steps = 16
         let ts = (0...steps).map { CGFloat($0) / CGFloat(steps) }
-        let higherEdge = ts.map { point(beside: branch, at: $0, startWidth: startWidth, endWidth: endWidth, sideFraction: higherSide) }
-        let lowerEdge = ts.map { point(beside: branch, at: $0, startWidth: startWidth, endWidth: endWidth, sideFraction: lowerSide) }
+        // Always walk the higher side forward and the lower side back, so every strip winds the same way.
+        let higherEdge = ts.map { t in
+            point(beside: branch, at: t, startWidth: startWidth, endWidth: endWidth, sideFraction: max(firstSide(t), secondSide(t)))
+        }
+        let lowerEdge = ts.map { t in
+            point(beside: branch, at: t, startWidth: startWidth, endWidth: endWidth, sideFraction: min(firstSide(t), secondSide(t)))
+        }
 
         var path = Path()
         path.addLines(higherEdge + lowerEdge.reversed())
