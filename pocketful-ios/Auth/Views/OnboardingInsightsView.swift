@@ -108,7 +108,7 @@ struct OnboardingInsightsView: View {
             HapticManager.shared.triggerImpact(style: .heavy)
             Task {
                 if await viewModel.completeOnboarding() {
-                    session.setUsersAutthToAuthenticated()
+                    await session.finishOnboarding()
                 }
             }
         } label: {

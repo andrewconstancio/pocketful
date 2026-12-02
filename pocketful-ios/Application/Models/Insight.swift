@@ -129,7 +129,7 @@ enum InsightIcon: String, CaseIterable {
         case .calm: "insight-wind"
         case .heart: "insight-heart"
         case .sun: "insight-sun"
-        case .leaf: "insight-leaf"
+        case .leaf: "small-leaf"
         case .sparkles: "insight-sparkle"
         case .moon: "insight-moon"
         case .mountain: "insight-mountain"

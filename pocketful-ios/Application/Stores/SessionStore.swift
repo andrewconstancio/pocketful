@@ -16,6 +16,12 @@ final class SessionStore {
     /// Wipes the user's data when they delete their account.
     private let accountDeletionService: AccountDeletionServicing
 
+    /// Reads the user's insights, which today's thought is written from.
+    private let insightsService: InsightsServicing
+
+    /// Writes today's thought during startup, so home can show it right away.
+    private let dailyThoughtService: DailyThoughtServicing
+
     /// Caches small values like the user's name.
     private let defaults = UserDefaults.standard
 
@@ -43,13 +49,20 @@ final class SessionStore {
     init(
         authService: AuthServicing,
         userService: UserServicing,
-        accountDeletionService: AccountDeletionServicing = AccountDeletionService()
+        accountDeletionService: AccountDeletionServicing = AccountDeletionService(),
+        insightsService: InsightsServicing = InsightsService(),
+        dailyThoughtService: DailyThoughtServicing = DailyThoughtService(
+            foundationModelService: FoundationModelService(),
+            storage: ThoughtStorage()
+        )
     ) {
         self.authService = authService
         self.userService = userService
         self.accountDeletionService = accountDeletionService
+        self.insightsService = insightsService
+        self.dailyThoughtService = dailyThoughtService
     }
-    
+
     /// Keeps `authState` in sync with Firebase Auth until the calling task is cancelled.
     func observeAuthChanges() async {
         for await userID in authService.userIDChanges() {
@@ -59,8 +72,24 @@ final class SessionStore {
                 authState = .unauthenticated
                 continue
             }
-            authState = await hasCompletedOnboarding(userID: userID) ? .authenticated : .setupUser
+            // Shows the startup screen after signing in too, instead of leaving the login screen up while we load.
+            if authState == .unauthenticated {
+                authState = .startup
+            }
+            guard await hasCompletedOnboarding(userID: userID) else {
+                authState = .setupUser
+                continue
+            }
+            await prepareTodaysThought(userID: userID)
+            authState = .authenticated
         }
+    }
+
+    /// Writes today's thought if there isn't one yet; a failure is skipped, since home retries and has a backup thought.
+    private func prepareTodaysThought(userID: String) async {
+        guard dailyThoughtService.savedTodaysThought(uid: userID) == nil,
+              let insights = try? await insightsService.fetchInsights(uid: userID) else { return }
+        _ = try? await dailyThoughtService.pickTodaysThought(uid: userID, insights: insights)
     }
 
     /// Loads the user's name, from the saved copy if there is one, otherwise from Firestore.
@@ -139,8 +168,11 @@ final class SessionStore {
         }
     }
     
-    /// the
-    func setUsersAutthToAuthenticated() {
+    /// Shows the startup screen while today's thought is written, then moves to home.
+    func finishOnboarding() async {
+        guard let userID = currentUserId else { return }
+        authState = .startup
+        await prepareTodaysThought(userID: userID)
         authState = .authenticated
     }
 }

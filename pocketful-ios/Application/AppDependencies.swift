@@ -55,7 +55,9 @@ final class AppDependencies {
         self.session                    = SessionStore(
             authService: authService,
             userService: userService,
-            accountDeletionService: accountDeletionService
+            accountDeletionService: accountDeletionService,
+            insightsService: insightsService,
+            dailyThoughtService: self.dailyThoughtService
         )
         self.toastCenter                = ToastCenter()
     }

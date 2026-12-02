@@ -1,13 +1,11 @@
 import SwiftUI
+import Lottie
 
 struct StartupView: View {
     var body: some View {
         VStack(alignment: .center) {
-            Image(systemName: "leaf.fill")
-                .resizable()
-                .scaledToFit()
-                .foregroundStyle(.appGreen)
-                .frame(width: 100, height: 100)
+            LottieView(animationName: "four-leafs", loopMode: .loop, speed: 1.0)
+                .frame(width: 140, height: 140)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(.appBackground)
