@@ -50,6 +50,8 @@ struct OnboardingQuestionsView: View {
             OnboardingChallengingMostView()
         case .helpsTheBest:
             OnboardingHelpsTheBestView()
+        case .checkInTimes:
+            OnboardingCheckInTimesView()
         }
     }
 

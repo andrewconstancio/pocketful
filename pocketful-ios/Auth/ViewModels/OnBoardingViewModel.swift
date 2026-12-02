@@ -22,6 +22,12 @@ final class OnBoardingViewModel {
     /// What helps the user feel their best, most important first.
     private(set) var selectedHelpsBest: [HelpsBest] = []
 
+    /// The times of day the user would like a check-in; not sent to the model.
+    private(set) var selectedCheckInTimes: Set<CheckInTime> = []
+
+    /// True when the user picked "No check-ins for now", which clears any times.
+    private(set) var wantsNoCheckIns = false
+
     /// The name the user wants to be called.
     var nameText = ""
 
@@ -65,6 +71,7 @@ final class OnBoardingViewModel {
         case .stressLevel: selectedStressLevel != nil
         case .challengingMost: !selectedChallengeAreas.isEmpty
         case .helpsTheBest: !selectedHelpsBest.isEmpty
+        case .checkInTimes: !selectedCheckInTimes.isEmpty || wantsNoCheckIns
         }
     }
 
@@ -140,7 +147,9 @@ final class OnBoardingViewModel {
                 uid: uid,
                 name: trimmedName,
                 answers: answers,
-                insights: insights.insights
+                insights: insights.insights,
+                // Saved in morning-to-evening order; empty means no check-ins.
+                checkInTimes: CheckInTime.allCases.filter(selectedCheckInTimes.contains)
             )
             return true
         } catch {
@@ -211,6 +220,24 @@ final class OnBoardingViewModel {
     /// False once the max is reached, except for options already picked (so they can be unpicked).
     func canSelectHelpsBest(_ item: HelpsBest) -> Bool {
         Self.canSelect(item, in: selectedHelpsBest)
+    }
+
+    /// Picks or unpicks a check-in time; picking one turns off "No check-ins for now".
+    func toggleCheckInTime(_ time: CheckInTime) {
+        if selectedCheckInTimes.contains(time) {
+            selectedCheckInTimes.remove(time)
+        } else {
+            selectedCheckInTimes.insert(time)
+            wantsNoCheckIns = false
+        }
+    }
+
+    /// Turns "No check-ins for now" on or off; turning it on clears any picked times.
+    func toggleNoCheckIns() {
+        wantsNoCheckIns.toggle()
+        if wantsNoCheckIns {
+            selectedCheckInTimes.removeAll()
+        }
     }
 
     // The three multi-pick questions share these; a list's order is its ranking, so the first pick is number 1.

@@ -36,7 +36,8 @@ struct OnboardingGetToKnowView: View {
     private var flowerImage: some View {
         Image("wildflower_4")
             .resizable()
-            .frame(width: 375, height: 325)
+            .scaledToFit()
+            .frame(width: 375)
             .mask(
                 LinearGradient(
                     stops: [

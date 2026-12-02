@@ -137,23 +137,6 @@ struct HomeView: View {
         }
     }
     
-    /// The main flower image of this view.
-    private var flowerImage: some View {
-        Image("wildflower_home")
-            .resizable()
-            .frame(width: 160, height: 150)
-            .mask(
-                LinearGradient(
-                    stops: [
-                        .init(color: .black, location: 0.6),
-                        .init(color: .clear, location: 1.0)
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-            )
-    }
-    
     /// "Good morning" before noon, "Good afternoon" until 5pm, "Good evening" after that.
     private var timeOfDayGreeting: String {
         let hour = Calendar.current.component(.hour, from: .now)

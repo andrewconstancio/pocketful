@@ -9,12 +9,15 @@ protocol AuthServicing {
     func userIDChanges() -> AsyncStream<String?>
     func signInWithGoogle() async throws
     func signOut() throws
+    func reauthenticateWithGoogle() async throws -> Bool
+    func deleteCurrentUser() async throws
 }
 
 enum AuthError: Error {
     case missingClientID
     case missingPresenter
     case missingIDToken
+    case noSignedInUser
 }
 
 final class AuthService: AuthServicing {
@@ -39,6 +42,32 @@ final class AuthService: AuthServicing {
     }
 
     func signInWithGoogle() async throws {
+        guard let credential = try await googleCredential() else { return }
+        try await Auth.auth().signIn(with: credential)
+    }
+    
+    func signOut() throws {
+        try Auth.auth().signOut()
+    }
+
+    /// Firebase only deletes an account that was signed in to recently, so this has the user pick their Google account again. Returns `false` if they cancel.
+    func reauthenticateWithGoogle() async throws -> Bool {
+        guard let user = Auth.auth().currentUser else { throw AuthError.noSignedInUser }
+        guard let credential = try await googleCredential() else { return false }
+        try await user.reauthenticate(with: credential)
+        return true
+    }
+
+    /// Deletes the Firebase account, which signs the user out.
+    func deleteCurrentUser() async throws {
+        guard let user = Auth.auth().currentUser else { throw AuthError.noSignedInUser }
+        try await user.delete()
+        // Also signs out of Google, so the next sign-in asks which account to use.
+        GIDSignIn.sharedInstance.signOut()
+    }
+
+    /// Shows Google's sign-in sheet and turns the result into a Firebase credential, or `nil` if the user cancels.
+    private func googleCredential() async throws -> AuthCredential? {
         guard let clientID = FirebaseApp.app()?.options.clientID else { throw AuthError.missingClientID }
         guard let presenter = rootViewController() else { throw AuthError.missingPresenter }
 
@@ -48,19 +77,14 @@ final class AuthService: AuthServicing {
         do {
             result = try await GIDSignIn.sharedInstance.signIn(withPresenting: presenter)
         } catch let error as GIDSignInError where error.code == .canceled {
-            return
+            return nil
         }
 
         guard let idToken = result.user.idToken?.tokenString else { throw AuthError.missingIDToken }
-        let credential = GoogleAuthProvider.credential(
+        return GoogleAuthProvider.credential(
             withIDToken: idToken,
             accessToken: result.user.accessToken.tokenString
         )
-        try await Auth.auth().signIn(with: credential)
-    }
-    
-    func signOut() throws {
-        try Auth.auth().signOut()
     }
 
     /// Google's sheet has to be presented from a UIKit view controller, so grab the window's root one.
@@ -96,5 +120,7 @@ final class PreviewAuthService: AuthServicing {
 
     func signInWithGoogle() async throws {}
     func signOut() throws {}
+    func reauthenticateWithGoogle() async throws -> Bool { true }
+    func deleteCurrentUser() async throws {}
 }
 #endif

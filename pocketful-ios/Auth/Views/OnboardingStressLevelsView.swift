@@ -9,7 +9,9 @@ struct OnboardingStressLevelsView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             title
-                .padding(.bottom, 32)
+            OnboardingOptionCountLabel(count: StressLevel.allCases.count)
+                .padding(.top, 10)
+                .padding(.bottom, 24)
             
             ScrollView {
                 VStack(spacing: 12) {
@@ -31,7 +33,7 @@ struct OnboardingStressLevelsView: View {
     }
     
     private var title: some View {
-        Text("How would you describe your current stress levels?")
+        Text("How has your stress been lately?")
             .foregroundStyle(.textPrimary)
             .font(FontManager.CormorantGaramond.bold.font(size: 34))
     }

@@ -5,7 +5,7 @@ protocol UserServicing {
     func saveUser(uid: String, email: String) async throws
     func fetchName(uid: String) async throws -> String?
     func hasCompletedOnboarding(uid: String) async throws -> Bool
-    func completeOnboarding(uid: String, name: String, answers: OnboardingAnswers, insights: [Insight]) async throws
+    func completeOnboarding(uid: String, name: String, answers: OnboardingAnswers, insights: [Insight], checkInTimes: [CheckInTime]) async throws
     func fetchOnboardingAnswers(uid: String) async throws -> OnboardingAnswers?
 }
 
@@ -55,13 +55,18 @@ final class UserService: UserServicing {
         return snapshot.get("onboarding_completed") as? Bool ?? false
     }
 
-    /// Saves the name, answers and insights in one batch, so either all of them are saved or none are.
-    func completeOnboarding(uid: String, name: String, answers: OnboardingAnswers, insights: [Insight]) async throws {
+    /// Saves the name, check-in times, answers and insights in one batch, so either all of them are saved or none are.
+    func completeOnboarding(uid: String, name: String, answers: OnboardingAnswers, insights: [Insight], checkInTimes: [CheckInTime]) async throws {
         let encoder = Firestore.Encoder()
         let user = userDocument(uid: uid)
         let batch = db.batch()
 
-        batch.setData(["name": name, "onboarding_completed": true], forDocument: user, merge: true)
+        // Check-in times sit on the user doc, not with the answers, so they stay out of the model's prompt.
+        batch.setData([
+            "name": name,
+            "onboarding_completed": true,
+            "check_in_times": checkInTimes.map(\.rawValue)
+        ], forDocument: user, merge: true)
 
         var answersData = try encoder.encode(answers)
         answersData["created_at"] = FieldValue.serverTimestamp()
@@ -104,7 +109,7 @@ final class PreviewUserService: UserServicing {
     func saveUser(uid: String, email: String) async throws {}
     func fetchName(uid: String) async throws -> String? { "Alex" }
     func hasCompletedOnboarding(uid: String) async throws -> Bool { isExistingUser }
-    func completeOnboarding(uid: String, name: String, answers: OnboardingAnswers, insights: [Insight]) async throws {}
+    func completeOnboarding(uid: String, name: String, answers: OnboardingAnswers, insights: [Insight], checkInTimes: [CheckInTime]) async throws {}
     func fetchOnboardingAnswers(uid: String) async throws -> OnboardingAnswers? {
         OnboardingAnswers(
             lifeGoals: [.peace],

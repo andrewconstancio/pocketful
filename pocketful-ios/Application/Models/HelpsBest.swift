@@ -8,6 +8,8 @@ enum HelpsBest: String, CaseIterable, Identifiable, Codable {
     case music
     case creativeHobbies
     case quietTimeAndReflection
+    case reading
+    case timeWithPets
 
     var id: Self { self }
 
@@ -27,6 +29,10 @@ enum HelpsBest: String, CaseIterable, Identifiable, Codable {
             "Creative hobbies"
         case .quietTimeAndReflection:
             "Quiet time and reflection"
+        case .reading:
+            "Reading"
+        case .timeWithPets:
+            "Time with pets"
         }
     }
 
@@ -45,7 +51,11 @@ enum HelpsBest: String, CaseIterable, Identifiable, Codable {
         case .creativeHobbies:
             "paintbrush"
         case .quietTimeAndReflection:
-            "eye.slash"
+            "figure.mind.and.body"
+        case .reading:
+            "book"
+        case .timeWithPets:
+            "pawprint"
         }
     }
 }

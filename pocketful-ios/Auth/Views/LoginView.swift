@@ -35,7 +35,8 @@ struct LoginView: View {
     private var flowerImage: some View {
         Image("wildflower_1")
             .resizable()
-            .frame(width: 350, height: 250)
+            .scaledToFit()
+            .frame(width: 350)
             .mask(
                 LinearGradient(
                     stops: [

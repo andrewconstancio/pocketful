@@ -10,6 +10,8 @@ struct OnboardingChallengingMostView: View {
             title
             subtitle
                 .padding(.top, 8)
+            OnboardingOptionCountLabel(count: ChallengeArea.allCases.count)
+                .padding(.top, 10)
                 .padding(.bottom, 24)
             
             ScrollView {

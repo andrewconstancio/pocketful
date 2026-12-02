@@ -13,6 +13,7 @@ final class AppDependencies {
     let journalService: JournalServicing
     let dailyThoughtService: DailyThoughtServicing
     let savedThoughtsService: SavedThoughtsServicing
+    let accountDeletionService: AccountDeletionServicing
     
     // MARK: - Stores
     
@@ -33,7 +34,8 @@ final class AppDependencies {
         reflectionsService: ReflectionsServicing = ReflectionsService(),
         journalService: JournalServicing = JournalService(),
         dailyThoughtService: DailyThoughtServicing? = nil,
-        savedThoughtsService: SavedThoughtsServicing = SavedThoughtsService()
+        savedThoughtsService: SavedThoughtsServicing = SavedThoughtsService(),
+        accountDeletionService: AccountDeletionServicing = AccountDeletionService()
     ) {
         self.authService                = authService
         self.foundationModelService     = foundationModelService
@@ -47,9 +49,14 @@ final class AppDependencies {
             storage: ThoughtStorage()
         )
         self.savedThoughtsService       = savedThoughtsService
+        self.accountDeletionService     = accountDeletionService
         
         self.router                     = AppRouter()
-        self.session                    = SessionStore(authService: authService, userService: userService)
+        self.session                    = SessionStore(
+            authService: authService,
+            userService: userService,
+            accountDeletionService: accountDeletionService
+        )
         self.toastCenter                = ToastCenter()
     }
     

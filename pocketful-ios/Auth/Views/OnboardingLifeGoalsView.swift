@@ -11,6 +11,8 @@ struct OnboardingLifeGoalsView: View {
             title
             subtitle
                 .padding(.top, 8)
+            OnboardingOptionCountLabel(count: LifeGoal.allCases.count)
+                .padding(.top, 10)
                 .padding(.bottom, 24)
 
             ScrollView {

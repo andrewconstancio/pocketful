@@ -124,7 +124,7 @@ final class ReflectionsService: ReflectionsServicing {
 
     /// Downloads the audio to the caches folder and returns the local file; later plays reuse that file.
     func downloadAudio(_ clip: VoiceClip, reflectionID: String) async throws -> URL {
-        let fileURL = cachedAudioURL(reflectionID: reflectionID)
+        let fileURL = Self.cachedAudioURL(reflectionID: reflectionID)
         if FileManager.default.fileExists(atPath: fileURL.path()) {
             return fileURL
         }
@@ -138,7 +138,7 @@ final class ReflectionsService: ReflectionsServicing {
         }
         try await reflectionsCollection(insightID: insightID, uid: uid).document(reflection.id).delete()
         // Typed reflections and unplayed voice ones have no downloaded copy, so a missing file is fine.
-        try? FileManager.default.removeItem(at: cachedAudioURL(reflectionID: reflection.id))
+        try? FileManager.default.removeItem(at: Self.cachedAudioURL(reflectionID: reflection.id))
     }
 
     /// How many tree slots the user has been given so far, which is how much their tree has grown.
@@ -228,7 +228,7 @@ final class ReflectionsService: ReflectionsServicing {
     }
 
     /// Where a reflection's downloaded audio is kept on this device.
-    private func cachedAudioURL(reflectionID: String) -> URL {
+    static func cachedAudioURL(reflectionID: String) -> URL {
         URL.cachesDirectory.appending(path: "\(reflectionID).m4a")
     }
 

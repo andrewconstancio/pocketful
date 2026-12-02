@@ -33,6 +33,11 @@ final class ThoughtStorage {
         try data.write(to: fileURL, options: .atomic)
     }
 
+    /// A missing file means there's nothing to delete, so errors are ignored.
+    func delete(uid: String) {
+        try? FileManager.default.removeItem(at: fileURL(uid: uid))
+    }
+
     private func fileURL(uid: String) -> URL {
         URL.applicationSupportDirectory.appending(path: "daily-thoughts-\(uid).json")
     }

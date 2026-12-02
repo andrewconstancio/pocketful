@@ -13,11 +13,17 @@ final class SessionStore {
     /// Reads and writes the user's Firestore doc.
     private let userService: UserServicing
 
+    /// Wipes the user's data when they delete their account.
+    private let accountDeletionService: AccountDeletionServicing
+
     /// Caches small values like the user's name.
     private let defaults = UserDefaults.standard
 
     /// An alert to present to the user.
     var activeAlert: AppAlert?
+
+    /// True while the account is being deleted, so the view can show progress and block a second tap.
+    private(set) var isDeletingAccount = false
 
     // MARK: - Current user
 
@@ -36,10 +42,12 @@ final class SessionStore {
 
     init(
         authService: AuthServicing,
-        userService: UserServicing
+        userService: UserServicing,
+        accountDeletionService: AccountDeletionServicing = AccountDeletionService()
     ) {
         self.authService = authService
         self.userService = userService
+        self.accountDeletionService = accountDeletionService
     }
     
     /// Keeps `authState` in sync with Firebase Auth until the calling task is cancelled.
@@ -113,6 +121,21 @@ final class SessionStore {
         } catch {
             activeAlert = AppAlert(title: "Oops!", message: "Something went wrong. Please try again later.")
             print(error.localizedDescription)
+        }
+    }
+    
+    /// Deletes the user's data, then their account. `authState` moves to signed out on its own once the account is gone.
+    func deleteAccount() async {
+        guard let userID = currentUserId, !isDeletingAccount else { return }
+        isDeletingAccount = true
+        defer { isDeletingAccount = false }
+        do {
+            // Confirming who they are comes first, so nothing is deleted if they cancel.
+            guard try await authService.reauthenticateWithGoogle() else { return }
+            try await accountDeletionService.deleteAllData(uid: userID)
+            try await authService.deleteCurrentUser()
+        } catch {
+            activeAlert = AppAlert(title: "Couldn't delete your account", message: "Something went wrong. Please try again.")
         }
     }
     

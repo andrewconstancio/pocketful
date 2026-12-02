@@ -81,9 +81,12 @@
 		1CAC145130864FA8005846CF /* ChallengeArea.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CAC145030864F9D005846CF /* ChallengeArea.swift */; };
 		1CAC145330879675005846CF /* OnboardingHelpsTheBestView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CAC145230879675005846CF /* OnboardingHelpsTheBestView.swift */; };
 		1CAC145530879771005846CF /* HelpsBest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CAC14543087976D005846CF /* HelpsBest.swift */; };
+		C1EC0A0130A0000000000002 /* CheckInTime.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1EC0A0130A0000000000001 /* CheckInTime.swift */; };
+		C1EC0A0130A0000000000004 /* OnboardingCheckInTimesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1EC0A0130A0000000000003 /* OnboardingCheckInTimesView.swift */; };
 		1CAC145730879BF2005846CF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 1CAC145630879BF2005846CF /* LaunchScreen.storyboard */; };
 		1CAC145D3088F000005846CF /* OnboardingTextBox.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CAC145C3088F000005846CF /* OnboardingTextBox.swift */; };
 		8A92FA54A2F74C3254CB9832 /* OnboardingRankBadge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3316BB0A630558F73501B7E0 /* OnboardingRankBadge.swift */; };
+		C1EC0A0130A0000000000006 /* OnboardingOptionCountLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1EC0A0130A0000000000005 /* OnboardingOptionCountLabel.swift */; };
 		1CAC145F3088F100005846CF /* OnboardingGeneratingInsightsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CAC145E3088F100005846CF /* OnboardingGeneratingInsightsView.swift */; };
 		1CAC1461A1B2C3D4005846CF /* OnboardingNameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CAC1460A1B2C3D4005846CF /* OnboardingNameView.swift */; };
 		1CAC14AB3088F100005846CF /* GrowingPlantView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CAC14AA3088F100005846CF /* GrowingPlantView.swift */; };
@@ -118,6 +121,7 @@
 		1CB0A0013100000100AA0202 /* JournalEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CB0A0013100000100AA0201 /* JournalEntry.swift */; };
 		1CF0A0F430B0000100AA0001 /* SavedThought.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CF0A0F330B0000100AA0001 /* SavedThought.swift */; };
 		1CB0A0013100000100AA0212 /* JournalService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CB0A0013100000100AA0211 /* JournalService.swift */; };
+		AD0E1E7E0000000000000002 /* AccountDeletionService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD0E1E7E0000000000000001 /* AccountDeletionService.swift */; };
 		1CF0A0F630B0000100AA0001 /* SavedThoughtsService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CF0A0F530B0000100AA0001 /* SavedThoughtsService.swift */; };
 		1CB0A0013100000100AA0222 /* JournalItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CB0A0013100000100AA0221 /* JournalItem.swift */; };
 		1CB0A0013100000100AA0232 /* AddJournalEntryViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CB0A0013100000100AA0231 /* AddJournalEntryViewModel.swift */; };
@@ -194,9 +198,12 @@
 		1CAC145030864F9D005846CF /* ChallengeArea.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChallengeArea.swift; sourceTree = "<group>"; };
 		1CAC145230879675005846CF /* OnboardingHelpsTheBestView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingHelpsTheBestView.swift; sourceTree = "<group>"; };
 		1CAC14543087976D005846CF /* HelpsBest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelpsBest.swift; sourceTree = "<group>"; };
+		C1EC0A0130A0000000000001 /* CheckInTime.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheckInTime.swift; sourceTree = "<group>"; };
+		C1EC0A0130A0000000000003 /* OnboardingCheckInTimesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingCheckInTimesView.swift; sourceTree = "<group>"; };
 		1CAC145630879BF2005846CF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
 		1CAC145C3088F000005846CF /* OnboardingTextBox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingTextBox.swift; sourceTree = "<group>"; };
 		3316BB0A630558F73501B7E0 /* OnboardingRankBadge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingRankBadge.swift; sourceTree = "<group>"; };
+		C1EC0A0130A0000000000005 /* OnboardingOptionCountLabel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingOptionCountLabel.swift; sourceTree = "<group>"; };
 		1CAC145E3088F100005846CF /* OnboardingGeneratingInsightsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingGeneratingInsightsView.swift; sourceTree = "<group>"; };
 		1CAC1460A1B2C3D4005846CF /* OnboardingNameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingNameView.swift; sourceTree = "<group>"; };
 		1CAC14AA3088F100005846CF /* GrowingPlantView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrowingPlantView.swift; sourceTree = "<group>"; };
@@ -233,6 +240,7 @@
 		1CB0A0013100000100AA0201 /* JournalEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JournalEntry.swift; sourceTree = "<group>"; };
 		1CF0A0F330B0000100AA0001 /* SavedThought.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedThought.swift; sourceTree = "<group>"; };
 		1CB0A0013100000100AA0211 /* JournalService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JournalService.swift; sourceTree = "<group>"; };
+		AD0E1E7E0000000000000001 /* AccountDeletionService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountDeletionService.swift; sourceTree = "<group>"; };
 		1CF0A0F530B0000100AA0001 /* SavedThoughtsService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedThoughtsService.swift; sourceTree = "<group>"; };
 		1CB0A0013100000100AA0221 /* JournalItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JournalItem.swift; sourceTree = "<group>"; };
 		1CB0A0013100000100AA0231 /* AddJournalEntryViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddJournalEntryViewModel.swift; sourceTree = "<group>"; };
@@ -313,6 +321,7 @@
 				1C0125D4308EE8800089119A /* DailyThought.swift */,
 				1C0125BC308CF9D80089119A /* OnboardingAnswers.swift */,
 				1CAC14543087976D005846CF /* HelpsBest.swift */,
+				C1EC0A0130A0000000000001 /* CheckInTime.swift */,
 				1CAC145030864F9D005846CF /* ChallengeArea.swift */,
 				1CAC14433083A000005846CF /* LifeGoal.swift */,
 				1CAC144730851A19005846CF /* StressLevel.swift */,
@@ -407,6 +416,7 @@
 			children = (
 				1C67C77E30A2069800745118 /* MicrophoneService.swift */,
 				1CF0A00130B0000100AA0001 /* ReflectionsService.swift */,
+				AD0E1E7E0000000000000001 /* AccountDeletionService.swift */,
 				1CB0A0013100000100AA0211 /* JournalService.swift */,
 				1CF0A0F530B0000100AA0001 /* SavedThoughtsService.swift */,
 				1C54F60B308F7EBE00BF093F /* InsightsService.swift */,
@@ -439,9 +449,11 @@
 				1CAC1445308519AA005846CF /* OnboardingStressLevelsView.swift */,
 				1CAC144E30864E9D005846CF /* OnboardingChallengingMostView.swift */,
 				1CAC145230879675005846CF /* OnboardingHelpsTheBestView.swift */,
+				C1EC0A0130A0000000000003 /* OnboardingCheckInTimesView.swift */,
 				1CAC1460A1B2C3D4005846CF /* OnboardingNameView.swift */,
 				1CAC145C3088F000005846CF /* OnboardingTextBox.swift */,
 				3316BB0A630558F73501B7E0 /* OnboardingRankBadge.swift */,
+				C1EC0A0130A0000000000005 /* OnboardingOptionCountLabel.swift */,
 				1CAC145E3088F100005846CF /* OnboardingGeneratingInsightsView.swift */,
 				1CF1A0013090000000ABCDEF /* OnboardingInsightsView.swift */,
 				1CAC14AA3088F100005846CF /* GrowingPlantView.swift */,
@@ -735,6 +747,7 @@
 				1C0125CF308EE8800089119A /* HomeBackgroundView.swift in Sources */,
 				1CAC145D3088F000005846CF /* OnboardingTextBox.swift in Sources */,
 				8A92FA54A2F74C3254CB9832 /* OnboardingRankBadge.swift in Sources */,
+				C1EC0A0130A0000000000006 /* OnboardingOptionCountLabel.swift in Sources */,
 				1CAC145F3088F100005846CF /* OnboardingGeneratingInsightsView.swift in Sources */,
 				1CF1A0023090000000ABCDEF /* OnboardingInsightsView.swift in Sources */,
 				1CAC14AB3088F100005846CF /* GrowingPlantView.swift in Sources */,
@@ -744,6 +757,7 @@
 				1CAC144C3086B000005846CF /* OnboardingQuestionsView.swift in Sources */,
 				1C0125CD308EF18D0089119A /* StartupView.swift in Sources */,
 				1CAC145330879675005846CF /* OnboardingHelpsTheBestView.swift in Sources */,
+				C1EC0A0130A0000000000004 /* OnboardingCheckInTimesView.swift in Sources */,
 				1C54F6163093735900BF093F /* Insight.swift in Sources */,
 				1C0125D5308EE8800089119A /* DailyThought.swift in Sources */,
 				1CAC144A3086B000005846CF /* OnboardingQuestion.swift in Sources */,
@@ -763,6 +777,7 @@
 				1CB0A0013100000100AA0202 /* JournalEntry.swift in Sources */,
 				1CF0A0F430B0000100AA0001 /* SavedThought.swift in Sources */,
 				1CB0A0013100000100AA0212 /* JournalService.swift in Sources */,
+				AD0E1E7E0000000000000002 /* AccountDeletionService.swift in Sources */,
 				1CF0A0F630B0000100AA0001 /* SavedThoughtsService.swift in Sources */,
 				1CB0A0013100000100AA0222 /* JournalItem.swift in Sources */,
 				1CB0A0013100000100AA0232 /* AddJournalEntryViewModel.swift in Sources */,
@@ -773,6 +788,7 @@
 				1CB0A0013100000100AA0022 /* JournalRoute.swift in Sources */,
 				1CB0A0013100000100AA0032 /* JournalItemRow.swift in Sources */,
 				1CAC145530879771005846CF /* HelpsBest.swift in Sources */,
+				C1EC0A0130A0000000000002 /* CheckInTime.swift in Sources */,
 				1C67C77A30A0FAA900745118 /* LottieView.swift in Sources */,
 				1C54F62330996E7300BF093F /* HomeRoute.swift in Sources */,
 				1C67C77F30A2069E00745118 /* MicrophoneService.swift in Sources */,

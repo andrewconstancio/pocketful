@@ -116,7 +116,8 @@ struct TodaysThoughtView: View {
     private var todayThoughtFlowerImage: some View {
         Image("wildflower_5")
             .resizable()
-            .frame(width: 200, height: 200)
+            .scaledToFit()
+            .frame(width: 200)
             .mask(
                 LinearGradient(
                     stops: [

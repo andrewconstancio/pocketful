@@ -10,6 +10,8 @@ struct OnboardingHelpsTheBestView: View {
             title
             subtitle
                 .padding(.top, 8)
+            OnboardingOptionCountLabel(count: HelpsBest.allCases.count)
+                .padding(.top, 10)
                 .padding(.bottom, 24)
 
             ScrollView {

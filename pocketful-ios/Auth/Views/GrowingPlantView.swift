@@ -2,6 +2,9 @@ import SwiftUI
 
 /// A wildflower that grows from the ground up: stems draw upward, leaves open along them, then buds and flowers appear at the tips.
 struct GrowingPlantView: View {
+    /// When on, the plant shows fully grown and stays still.
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     @State private var isGrown = false
     @State private var isVisible = true
 
@@ -25,7 +28,7 @@ struct GrowingPlantView: View {
         }
         .frame(width: Self.canvasSize.width, height: Self.canvasSize.height)
         .keyframeAnimator(initialValue: 0.0) { plant, swayAngle in
-            plant.rotationEffect(.degrees(swayAngle), anchor: .bottom)
+            plant.rotationEffect(.degrees(reduceMotion ? 0 : swayAngle), anchor: .bottom)
         } keyframes: { _ in
             // Loops forever: lean right, lean left, back to center.
             KeyframeTrack {
@@ -40,6 +43,12 @@ struct GrowingPlantView: View {
 
     /// Grows, holds fully grown, fades out, then starts over; stops on its own when the screen goes away.
     private func growOnLoop() async {
+        guard !reduceMotion else {
+            var noAnimation = Transaction()
+            noAnimation.disablesAnimations = true
+            withTransaction(noAnimation) { isGrown = true }
+            return
+        }
         let growSeconds = Self.mainStem.timeToReach(1) + bloomSeconds
 
         while !Task.isCancelled {
