@@ -23,6 +23,12 @@ final class JournalViewModel {
     /// True during the first load, before there is anything to show. Starts true so the empty message doesn't flash.
     private(set) var isLoading = true
 
+    /// Whether the journal had anything in it last time it loaded, so the view can pick skeleton cards or the leaf loader.
+    var expectsItems: Bool {
+        guard let key = hasItemsKey else { return false }
+        return defaults.bool(forKey: key)
+    }
+
     /// An alert to present to the user.
     var activeAlert: AppAlert?
 
@@ -30,12 +36,24 @@ final class JournalViewModel {
     private let insightsService: InsightsServicing
     private let reflectionsService: ReflectionsServicing
     private let journalService: JournalServicing
+    private let defaults: UserDefaults
 
-    init(authService: AuthServicing, insightsService: InsightsServicing, reflectionsService: ReflectionsServicing, journalService: JournalServicing) {
+    init(authService: AuthServicing, insightsService: InsightsServicing, reflectionsService: ReflectionsServicing, journalService: JournalServicing, defaults: UserDefaults = .standard) {
         self.authService = authService
         self.insightsService = insightsService
         self.reflectionsService = reflectionsService
         self.journalService = journalService
+        self.defaults = defaults
+    }
+
+    /// Saved per user, so a different account on the same phone doesn't get someone else's answer.
+    private var hasItemsKey: String? {
+        authService.currentUserId.map { Constants.DefaultsKeys.journalHasItemsPrefix + $0 }
+    }
+
+    private func rememberWhetherJournalHasItems() {
+        guard let key = hasItemsKey else { return }
+        defaults.set(!items.isEmpty, forKey: key)
     }
 
     func loadJournal() async {
@@ -50,6 +68,7 @@ final class JournalViewModel {
             let reflections = try await reflectionsService.fetchReflections(for: insights, uid: uid)
             let loadedEntries = try await entries
             items = reflections.map(JournalItem.reflection) + loadedEntries.map(JournalItem.entry)
+            rememberWhetherJournalHasItems()
         } catch {
             activeAlert = AlertContext.customError("We couldn't load your journal. Check your connection and try again.")
         }
@@ -60,6 +79,7 @@ final class JournalViewModel {
         withAnimation {
             items.append(.entry(entry))
         }
+        rememberWhetherJournalHasItems()
     }
 
     /// Deletes the entry from Firebase and removes it from the timeline.
@@ -77,6 +97,7 @@ final class JournalViewModel {
                     return itemEntry.id == entry.id
                 }
             }
+            rememberWhetherJournalHasItems()
         } catch {
             activeAlert = AlertContext.customError("We couldn't delete this entry. Check your connection and try again.")
         }

@@ -127,6 +127,7 @@
 		1CB0A0013100000100AA0232 /* AddJournalEntryViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CB0A0013100000100AA0231 /* AddJournalEntryViewModel.swift */; };
 		1CB0A0013100000100AA0242 /* AddJournalEntryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CB0A0013100000100AA0241 /* AddJournalEntryView.swift */; };
 		1CB0A0013100000100AA0302 /* JournalSkeletonView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CB0A0013100000100AA0301 /* JournalSkeletonView.swift */; };
+		1CB0A0013100000100AA0402 /* JournalLoadingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CB0A0013100000100AA0401 /* JournalLoadingView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -246,6 +247,7 @@
 		1CB0A0013100000100AA0231 /* AddJournalEntryViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddJournalEntryViewModel.swift; sourceTree = "<group>"; };
 		1CB0A0013100000100AA0241 /* AddJournalEntryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddJournalEntryView.swift; sourceTree = "<group>"; };
 		1CB0A0013100000100AA0301 /* JournalSkeletonView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JournalSkeletonView.swift; sourceTree = "<group>"; };
+		1CB0A0013100000100AA0401 /* JournalLoadingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JournalLoadingView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -358,6 +360,7 @@
 				1CB0A0013100000100AA0031 /* JournalItemRow.swift */,
 				1CB0A0013100000100AA0241 /* AddJournalEntryView.swift */,
 				1CB0A0013100000100AA0301 /* JournalSkeletonView.swift */,
+				1CB0A0013100000100AA0401 /* JournalLoadingView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -783,6 +786,7 @@
 				1CB0A0013100000100AA0232 /* AddJournalEntryViewModel.swift in Sources */,
 				1CB0A0013100000100AA0242 /* AddJournalEntryView.swift in Sources */,
 				1CB0A0013100000100AA0302 /* JournalSkeletonView.swift in Sources */,
+				1CB0A0013100000100AA0402 /* JournalLoadingView.swift in Sources */,
 				1CB0A0013100000100AA0002 /* JournalViewModel.swift in Sources */,
 				1CB0A0013100000100AA0012 /* JournalDay.swift in Sources */,
 				1CB0A0013100000100AA0022 /* JournalRoute.swift in Sources */,

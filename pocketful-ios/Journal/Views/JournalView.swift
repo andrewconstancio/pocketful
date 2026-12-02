@@ -93,7 +93,11 @@ struct JournalView: View {
     @ViewBuilder
     private var content: some View {
         if viewModel.isLoading {
-            JournalSkeletonView()
+            if viewModel.expectsItems {
+                JournalSkeletonView()
+            } else {
+                JournalLoadingView()
+            }
         } else if !viewModel.hasItems {
             emptyMessage("Your journal is empty. Tap the pencil to write an entry, or reflect on an insight from Home.")
         } else {
