@@ -2,8 +2,8 @@ enum Constants {
     enum DefaultsKeys {
         static let userName = "userName"
 
-        /// Prefix for a per-user flag saying whether their journal had anything in it last time it loaded.
-        static let journalHasItemsPrefix = "journalHasItems."
+        /// Whether the journal had anything in it last time it loaded.
+        static let journalHasItems = "journalHasItems"
     }
 
     /// Firestore collection names, shared so reads and writes always use the same paths.

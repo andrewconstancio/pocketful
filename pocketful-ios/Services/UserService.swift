@@ -7,6 +7,7 @@ protocol UserServicing {
     func hasCompletedOnboarding(uid: String) async throws -> Bool
     func completeOnboarding(uid: String, name: String, answers: OnboardingAnswers, insights: [Insight], checkInTimes: [CheckInTime]) async throws
     func fetchOnboardingAnswers(uid: String) async throws -> OnboardingAnswers?
+    func fetchCheckInTimes(uid: String) async throws -> [CheckInTime]
 }
 
 private struct UserDocument: Encodable {
@@ -91,6 +92,13 @@ final class UserService: UserServicing {
         guard snapshot.exists else { return nil }
         return try snapshot.data(as: OnboardingAnswers.self)
     }
+
+    /// Skips saved times that no longer exist, and returns an empty list if none were picked.
+    func fetchCheckInTimes(uid: String) async throws -> [CheckInTime] {
+        let snapshot = try await userDocument(uid: uid).getDocument()
+        let rawValues = snapshot.get("check_in_times") as? [String] ?? []
+        return rawValues.compactMap(CheckInTime.init(rawValue:))
+    }
 }
 
 #if DEBUG
@@ -118,5 +126,6 @@ final class PreviewUserService: UserServicing {
             helpsBest: [.timeInNature]
         )
     }
+    func fetchCheckInTimes(uid: String) async throws -> [CheckInTime] { [.morning, .evening] }
 }
 #endif

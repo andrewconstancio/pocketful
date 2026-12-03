@@ -87,7 +87,7 @@ struct RootView: View {
                 }
             }
             Tab("Profile", systemImage: "person", value: .profile) {
-               ProfileView()
+                ProfileView(dependencies: dependencies)
             }
         }
         .tint(.textPrimary)

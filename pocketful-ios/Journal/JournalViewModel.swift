@@ -25,8 +25,7 @@ final class JournalViewModel {
 
     /// Whether the journal had anything in it last time it loaded, so the view can pick skeleton cards or the leaf loader.
     var expectsItems: Bool {
-        guard let key = hasItemsKey else { return false }
-        return defaults.bool(forKey: key)
+        defaults.bool(forKey: Constants.DefaultsKeys.journalHasItems)
     }
 
     /// An alert to present to the user.
@@ -46,14 +45,8 @@ final class JournalViewModel {
         self.defaults = defaults
     }
 
-    /// Saved per user, so a different account on the same phone doesn't get someone else's answer.
-    private var hasItemsKey: String? {
-        authService.currentUserId.map { Constants.DefaultsKeys.journalHasItemsPrefix + $0 }
-    }
-
     private func rememberWhetherJournalHasItems() {
-        guard let key = hasItemsKey else { return }
-        defaults.set(!items.isEmpty, forKey: key)
+        defaults.set(!items.isEmpty, forKey: Constants.DefaultsKeys.journalHasItems)
     }
 
     func loadJournal() async {

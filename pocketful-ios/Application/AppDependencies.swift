@@ -152,4 +152,11 @@ final class AppDependencies {
             toastCenter: toastCenter
         )
     }
+
+    func makeProfileViewModel() -> ProfileViewModel {
+        ProfileViewModel(
+            authService: authService,
+            userService: userService
+        )
+    }
 }

@@ -40,6 +40,7 @@
 		1C54F62130996DF000BF093F /* NotificationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C54F62030996DF000BF093F /* NotificationView.swift */; };
 		1C54F62330996E7300BF093F /* HomeRoute.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C54F62230996E6F00BF093F /* HomeRoute.swift */; };
 		1C54F6263099717700BF093F /* ProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C54F6253099717700BF093F /* ProfileView.swift */; };
+		1C54F6283099718800BF093F /* ProfileViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C54F6273099718800BF093F /* ProfileViewModel.swift */; };
 		1C67C770309A137200745118 /* InsightDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C67C76F309A137200745118 /* InsightDetailView.swift */; };
 		1CF0A0FA30B0000100AA0001 /* SavedThoughtsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CF0A0F930B0000100AA0001 /* SavedThoughtsView.swift */; };
 		1C67C772309A200000745118 /* AddReflectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C67C771309A200000745118 /* AddReflectionView.swift */; };
@@ -162,6 +163,7 @@
 		1C54F62030996DF000BF093F /* NotificationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationView.swift; sourceTree = "<group>"; };
 		1C54F62230996E6F00BF093F /* HomeRoute.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeRoute.swift; sourceTree = "<group>"; };
 		1C54F6253099717700BF093F /* ProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileView.swift; sourceTree = "<group>"; };
+		1C54F6273099718800BF093F /* ProfileViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileViewModel.swift; sourceTree = "<group>"; };
 		1C67C76F309A137200745118 /* InsightDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsightDetailView.swift; sourceTree = "<group>"; };
 		1CF0A0F930B0000100AA0001 /* SavedThoughtsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedThoughtsView.swift; sourceTree = "<group>"; };
 		1C67C771309A200000745118 /* AddReflectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddReflectionView.swift; sourceTree = "<group>"; };
@@ -377,6 +379,7 @@
 			isa = PBXGroup;
 			children = (
 				1C54F6253099717700BF093F /* ProfileView.swift */,
+				1C54F6273099718800BF093F /* ProfileViewModel.swift */,
 			);
 			path = Profile;
 			sourceTree = "<group>";
@@ -769,6 +772,7 @@
 				1C0125BA308AC3890089119A /* FoundationModelService.swift in Sources */,
 				1CAC14483083A000005846CF /* OnboardingLifeGoalsView.swift in Sources */,
 				1C54F6263099717700BF093F /* ProfileView.swift in Sources */,
+				1C54F6283099718800BF093F /* ProfileViewModel.swift in Sources */,
 				1C0125BD308CF9DF0089119A /* OnboardingAnswers.swift in Sources */,
 				1CAC14463083A000005846CF /* OnboardingProgressHeader.swift in Sources */,
 				1CAC14443083A000005846CF /* LifeGoal.swift in Sources */,
