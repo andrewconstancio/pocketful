@@ -20,10 +20,66 @@ struct GeneratedThought {
     let thought: String
 }
 
-/// Which insight the user reflected on, kept on the device so future thoughts can build on it; what they typed or recorded is never kept here.
+/// A short note about one reflection, kept only on the device so future thoughts can build on it.
 struct ReflectionNote: Codable, Equatable {
     /// The reminder of the insight they reflected on, like "Slow down".
     let insightReminder: String
+
+    /// True when the user wrote that insight themselves; optional so notes saved before it existed still load.
+    var insightIsUserWritten: Bool?
+
+    /// When the reflection was noted; optional so notes saved before it existed still load.
+    var date: Date?
+
+    // The fields below come from `GeneratedReflectionSummary`. They're `nil` for voice reflections,
+    // when personalizing is off, when the model couldn't summarize it, and in notes saved before they existed.
+    var summary: String?
+    var mood: ReflectionMood?
+    var theme: ReflectionTheme?
+    var whatHelped: String?
+
+    init(insightReminder: String, insightIsUserWritten: Bool = false, summary: GeneratedReflectionSummary? = nil) {
+        self.insightReminder = insightReminder
+        self.insightIsUserWritten = insightIsUserWritten
+        self.date = .now
+        self.summary = summary?.summary
+        self.mood = summary?.mood
+        self.theme = summary?.theme
+        self.whatHelped = summary.map(\.whatHelped).flatMap { $0.isEmpty ? nil : $0 }
+    }
+}
+
+/// A few sentences about the patterns in the user's reflections over time, rewritten every week or so.
+@Generable
+struct GeneratedLearnedSummary {
+    @Guide(description: "Two to four short sentences, under 70 words total, about the user as 'they': what tends to weigh on them, what helps them, and what they care about. Patterns only, no single-day details.")
+    let summary: String
+}
+
+/// What the model pulls out of one typed reflection, so many reflections fit in the model's small context.
+@Generable
+struct GeneratedReflectionSummary {
+    @Guide(description: "One short sentence, under 20 words, describing what the user shared, written about them as 'they'. No quotes from their text.")
+    let summary: String
+
+    @Guide(description: "The feeling that best fits the reflection.")
+    let mood: ReflectionMood
+
+    @Guide(description: "The part of life the reflection is mostly about.")
+    let theme: ReflectionTheme
+
+    @Guide(description: "A few words naming something they said helped them, like 'a walk after lunch'. Empty if they didn't mention anything.")
+    let whatHelped: String
+}
+
+@Generable
+enum ReflectionMood: String, Codable {
+    case calm, hopeful, grateful, proud, tired, stressed, low, mixed
+}
+
+@Generable
+enum ReflectionTheme: String, Codable {
+    case work, relationships, family, sleep, health, selfCare, growth, other
 }
 
 #if DEBUG

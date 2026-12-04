@@ -29,6 +29,7 @@ final class AppDependencies {
     init(
         authService: AuthServicing = AuthService(),
         foundationModelService: FoundationModelServicing = FoundationModelService(),
+        transcriptionService: TranscriptionServicing = TranscriptionService(),
         userService: UserServicing = UserService(),
         insightsService: InsightsServicing = InsightsService(),
         reflectionsService: ReflectionsServicing = ReflectionsService(),
@@ -43,9 +44,10 @@ final class AppDependencies {
         self.insightsService            = insightsService
         self.reflectionsService         = reflectionsService
         self.journalService             = journalService
-        // Built here by default because it needs the model service passed in above.
+        // Built here by default because it needs the model and transcription services passed in above.
         self.dailyThoughtService        = dailyThoughtService ?? DailyThoughtService(
             foundationModelService: foundationModelService,
+            transcriptionService: transcriptionService,
             storage: ThoughtStorage()
         )
         self.savedThoughtsService       = savedThoughtsService
@@ -149,6 +151,7 @@ final class AppDependencies {
             authService: authService,
             reflectionsService: reflectionsService,
             dailyThoughtService: dailyThoughtService,
+            foundationModelService: foundationModelService,
             toastCenter: toastCenter
         )
     }

@@ -14,6 +14,10 @@ struct SavedThoughts: Codable {
 
     /// The user's latest reflections, oldest first, used to personalize new thoughts.
     var reflectionNotes: [ReflectionNote] = []
+
+    /// What the model has learned from the user's reflections over time, and when it was last rewritten.
+    var learnedSummary: String?
+    var learnedSummaryDate: Date?
 }
 
 /// Keeps each user's daily thoughts in their own file, so a different account on this device starts fresh.

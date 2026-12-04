@@ -123,6 +123,7 @@
 		1CF0A0F430B0000100AA0001 /* SavedThought.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CF0A0F330B0000100AA0001 /* SavedThought.swift */; };
 		1CB0A0013100000100AA0212 /* JournalService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CB0A0013100000100AA0211 /* JournalService.swift */; };
 		AD0E1E7E0000000000000002 /* AccountDeletionService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD0E1E7E0000000000000001 /* AccountDeletionService.swift */; };
+		AD0E1E7E0000000000000004 /* TranscriptionService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD0E1E7E0000000000000003 /* TranscriptionService.swift */; };
 		1CF0A0F630B0000100AA0001 /* SavedThoughtsService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CF0A0F530B0000100AA0001 /* SavedThoughtsService.swift */; };
 		1CB0A0013100000100AA0222 /* JournalItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CB0A0013100000100AA0221 /* JournalItem.swift */; };
 		1CB0A0013100000100AA0232 /* AddJournalEntryViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CB0A0013100000100AA0231 /* AddJournalEntryViewModel.swift */; };
@@ -244,6 +245,7 @@
 		1CF0A0F330B0000100AA0001 /* SavedThought.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedThought.swift; sourceTree = "<group>"; };
 		1CB0A0013100000100AA0211 /* JournalService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JournalService.swift; sourceTree = "<group>"; };
 		AD0E1E7E0000000000000001 /* AccountDeletionService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountDeletionService.swift; sourceTree = "<group>"; };
+		AD0E1E7E0000000000000003 /* TranscriptionService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptionService.swift; sourceTree = "<group>"; };
 		1CF0A0F530B0000100AA0001 /* SavedThoughtsService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedThoughtsService.swift; sourceTree = "<group>"; };
 		1CB0A0013100000100AA0221 /* JournalItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JournalItem.swift; sourceTree = "<group>"; };
 		1CB0A0013100000100AA0231 /* AddJournalEntryViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddJournalEntryViewModel.swift; sourceTree = "<group>"; };
@@ -423,6 +425,7 @@
 				1C67C77E30A2069800745118 /* MicrophoneService.swift */,
 				1CF0A00130B0000100AA0001 /* ReflectionsService.swift */,
 				AD0E1E7E0000000000000001 /* AccountDeletionService.swift */,
+				AD0E1E7E0000000000000003 /* TranscriptionService.swift */,
 				1CB0A0013100000100AA0211 /* JournalService.swift */,
 				1CF0A0F530B0000100AA0001 /* SavedThoughtsService.swift */,
 				1C54F60B308F7EBE00BF093F /* InsightsService.swift */,
@@ -785,6 +788,7 @@
 				1CF0A0F430B0000100AA0001 /* SavedThought.swift in Sources */,
 				1CB0A0013100000100AA0212 /* JournalService.swift in Sources */,
 				AD0E1E7E0000000000000002 /* AccountDeletionService.swift in Sources */,
+				AD0E1E7E0000000000000004 /* TranscriptionService.swift in Sources */,
 				1CF0A0F630B0000100AA0001 /* SavedThoughtsService.swift in Sources */,
 				1CB0A0013100000100AA0222 /* JournalItem.swift in Sources */,
 				1CB0A0013100000100AA0232 /* AddJournalEntryViewModel.swift in Sources */,

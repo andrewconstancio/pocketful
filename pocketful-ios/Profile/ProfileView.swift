@@ -10,6 +10,9 @@ struct ProfileView: View {
     /// Shows the "are you sure?" sheet before anything is deleted.
     @State private var isConfirmingDelete = false
 
+    /// Lets the on-device model read what the user writes, to make thoughts more personal.
+    @AppStorage(Constants.DefaultsKeys.personalizeWithReflections) private var personalizeWithReflections = true
+
     init(dependencies: AppDependencies) {
         _viewModel = State(initialValue: dependencies.makeProfileViewModel())
     }
@@ -23,6 +26,7 @@ struct ProfileView: View {
 
                 header
                 checkInsSection
+                privacySection
                 accountSection
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -116,6 +120,24 @@ struct ProfileView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding()
+    }
+
+    private var privacySection: some View {
+        section(title: "Privacy") {
+            VStack(alignment: .leading, spacing: 6) {
+                Toggle(isOn: $personalizeWithReflections) {
+                    Text("Use my reflections to personalize")
+                        .foregroundStyle(.textPrimary)
+                        .font(.system(size: 16, weight: .semibold))
+                }
+                .tint(.appGreen)
+
+                Text("Pocketful's AI reads what you write to make your thoughts more personal. The AI runs on your phone, so your words are never sent to an AI service.")
+                    .foregroundStyle(.textPrimary.opacity(0.6))
+                    .font(.system(size: 13))
+            }
+            .padding()
+        }
     }
 
     private var accountSection: some View {

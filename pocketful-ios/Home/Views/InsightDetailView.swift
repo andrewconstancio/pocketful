@@ -138,7 +138,7 @@ struct InsightDetailView: View {
     }
 
     private var reflectionsCard: some View {
-        sectionCard("Your reflections", fill: .textOffWhite.opacity(0.7), border: .textPrimary.opacity(0.15)) {
+        sectionCard("reflections", fill: .textOffWhite.opacity(0.7), border: .textPrimary.opacity(0.15)) {
             InsightReflectionsView(viewModel: reflectionsViewModel, isEditing: isEditingReflections, highlightedReflectionID: highlightedReflectionID)
         }
         // Sits in the card's top-right corner, level with the "Your reflections" label.

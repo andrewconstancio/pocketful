@@ -23,12 +23,16 @@ struct AddReflectionView: View {
     var body: some View {
         VStack(spacing: 12) {
             header
+            insightCard
             titles
             if viewModel.isSaving {
                 savingIndicator
             } else if let unsavedRecording = viewModel.unsavedRecording {
                 retryPrompt(for: unsavedRecording)
             } else {
+                if viewModel.canGeneratePrompt {
+                    generatePromptButton
+                }
                 modePicker
                 switch viewModel.mode {
                 case .voice:
@@ -148,20 +152,72 @@ struct AddReflectionView: View {
         }
     }
 
+    /// Shows which insight this reflection is for: its icon and reminder.
+    private var insightCard: some View {
+        HStack(spacing: 14) {
+            Image(systemName: insight.icon.systemName)
+                .font(.system(size: 22))
+                .foregroundStyle(.appGreen)
+                .frame(width: 44, height: 44)
+                .background(.appGreen.opacity(0.12), in: Circle())
+                .accessibilityHidden(true)
+
+            Text(insight.reminder)
+                .foregroundStyle(.textPrimary)
+                .font(FontManager.CormorantGaramond.bold.font(size: 24))
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .background(.textOffWhite.opacity(0.7), in: .rect(cornerRadius: 20))
+        .overlay(RoundedRectangle(cornerRadius: 20).stroke(.textPrimary.opacity(0.15), lineWidth: 1))
+        .accessibilityElement(children: .combine)
+    }
+
     private var titles: some View {
         VStack {
             Text("Your Reflection")
                 .foregroundStyle(.textPrimary)
                 .font(FontManager.CormorantGaramond.bold.font(size: 34))
 
-            Text(insight.reflectionPrompt.isEmpty
-                 ? "\u{201C}\(insight.reminder).\u{201D} It's also great to just repeat this phrase to yourself."
-                 : insight.reflectionPrompt)
+            Text(viewModel.reflectionPrompt.isEmpty
+                 ? "It's also great to just repeat this phrase to yourself."
+                 : viewModel.reflectionPrompt)
                 .foregroundStyle(.textPrimary.opacity(0.7))
                 .font(.system(size: 16))
                 .multilineTextAlignment(.center)
                 .padding(.horizontal)
+                .contentTransition(.opacity)
+                .animation(.easeInOut, value: viewModel.reflectionPrompt)
         }
+    }
+
+    /// Asks the AI for a new question to reflect on, for when the user isn't sure where to start.
+    private var generatePromptButton: some View {
+        Button {
+            Task { await viewModel.generateReflectionPrompt() }
+        } label: {
+            HStack(spacing: 6) {
+                if viewModel.isGeneratingPrompt {
+                    ProgressView()
+                        .controlSize(.small)
+                        .tint(.appGreen)
+                } else {
+                    Image(systemName: "sparkles")
+                }
+                Text(viewModel.isGeneratingPrompt
+                     ? "Thinking\u{2026}"
+                     : (viewModel.hasGeneratedPrompt ? "Try another prompt" : "Give me a prompt"))
+            }
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(.appGreen)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+            .background(.appGreen.opacity(0.12), in: Capsule())
+        }
+        .buttonStyle(.plain)
+        .disabled(viewModel.isGeneratingPrompt)
+        .padding(.top, 4)
     }
 
     /// Green when idle, red while listening.
@@ -285,6 +341,7 @@ struct AddReflectionView: View {
         authService: PreviewAuthService(),
         reflectionsService: PreviewReflectionsService(),
         dailyThoughtService: PreviewDailyThoughtService(),
+        foundationModelService: PreviewFoundationModelService(),
         toastCenter: ToastCenter()
     ))
 }

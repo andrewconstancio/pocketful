@@ -27,9 +27,32 @@ final class AddReflectionViewModel {
     /// An alert to present to the user.
     var activeAlert: AppAlert?
 
+    /// The question shown under the title; starts as the insight's own and changes when the user asks the model for another.
+    private(set) var reflectionPrompt: String
+
+    /// True while the model is writing a new prompt.
+    private(set) var isGeneratingPrompt = false
+
+    /// True once the model has written at least one prompt on this screen.
+    private(set) var hasGeneratedPrompt = false
+
+    /// Shows the "Give me a prompt" button only when the model can run and is allowed to read this insight.
+    var canGeneratePrompt: Bool {
+        foundationModelService.isAvailable && (!savedInsight.isUserWritten || isPersonalizing)
+    }
+
+    /// Every prompt seen so far, so the model doesn't repeat one.
+    private var shownPrompts: [String]
+
+    /// Whether the user lets the model read what they wrote. On unless they turn it off in Profile.
+    private var isPersonalizing: Bool {
+        UserDefaults.standard.object(forKey: Constants.DefaultsKeys.personalizeWithReflections) as? Bool ?? true
+    }
+
     private let authService: AuthServicing
     private let reflectionsService: ReflectionsServicing
     private let dailyThoughtService: DailyThoughtServicing
+    private let foundationModelService: FoundationModelServicing
     private let toastCenter: ToastCenter
 
     init(
@@ -37,13 +60,37 @@ final class AddReflectionViewModel {
         authService: AuthServicing,
         reflectionsService: ReflectionsServicing,
         dailyThoughtService: DailyThoughtServicing,
+        foundationModelService: FoundationModelServicing,
         toastCenter: ToastCenter
     ) {
         self.savedInsight = savedInsight
         self.authService = authService
         self.reflectionsService = reflectionsService
         self.dailyThoughtService = dailyThoughtService
+        self.foundationModelService = foundationModelService
         self.toastCenter = toastCenter
+        let insightPrompt = savedInsight.insight.reflectionPrompt
+        self.reflectionPrompt = insightPrompt
+        self.shownPrompts = insightPrompt.isEmpty ? [] : [insightPrompt]
+    }
+
+    /// Asks the on-device model for a new question to help the user get started.
+    func generateReflectionPrompt() async {
+        guard !isGeneratingPrompt else { return }
+        isGeneratingPrompt = true
+        defer { isGeneratingPrompt = false }
+
+        do {
+            let prompt = try await foundationModelService.generateReflectionPrompt(for: savedInsight.insight, avoiding: shownPrompts)
+            shownPrompts.append(prompt)
+            reflectionPrompt = prompt
+            hasGeneratedPrompt = true
+            HapticManager.shared.triggerImpact(style: .light)
+        } catch FoundationModelError.modelUnavailable {
+            activeAlert = AlertContext.customError("Turn on Apple Intelligence in Settings to get a prompt.")
+        } catch {
+            activeAlert = AlertContext.customError("We couldn't come up with a prompt right now. Please try again.")
+        }
     }
 
     /// Uploads the recording; returns true if it worked, so the screen knows to close.
@@ -60,8 +107,7 @@ final class AddReflectionViewModel {
         do {
             try await reflectionsService.saveVoiceReflection(recording, insightID: savedInsight.id, uid: uid)
             unsavedRecording = nil
-            deleteLocalFile(of: recording)
-            dailyThoughtService.recordReflection(on: savedInsight, uid: uid)
+            noteReflection(.recording(recording.fileURL), uid: uid)
             HapticManager.shared.triggerNotification(type: .success)
             showPointsEarnedToast()
             return true
@@ -85,7 +131,7 @@ final class AddReflectionViewModel {
 
         do {
             try await reflectionsService.saveTextReflection(text, insightID: savedInsight.id, uid: uid)
-            dailyThoughtService.recordReflection(on: savedInsight, uid: uid)
+            noteReflection(.text(text), uid: uid)
             HapticManager.shared.triggerNotification(type: .success)
             showPointsEarnedToast()
             return true
@@ -100,6 +146,18 @@ final class AddReflectionViewModel {
         guard !isSaving, let unsavedRecording else { return }
         deleteLocalFile(of: unsavedRecording)
         self.unsavedRecording = nil
+    }
+
+    /// Runs in its own task so the screen can close while the model transcribes and summarizes. A recording's file is deleted once it's been read.
+    private func noteReflection(_ input: ReflectionInput, uid: String) {
+        let dailyThoughtService = dailyThoughtService
+        let savedInsight = savedInsight
+        Task {
+            await dailyThoughtService.recordReflection(on: savedInsight, input: input, uid: uid)
+            if case .recording(let fileURL) = input {
+                try? FileManager.default.removeItem(at: fileURL)
+            }
+        }
     }
 
     private func showPointsEarnedToast() {

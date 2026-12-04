@@ -2,6 +2,9 @@ enum Constants {
     enum DefaultsKeys {
         static let userName = "userName"
 
+        /// Whether the on-device model may read what the user writes. Missing means on.
+        static let personalizeWithReflections = "personalizeWithReflections"
+
         /// Whether the journal had anything in it last time it loaded.
         static let journalHasItems = "journalHasItems"
     }

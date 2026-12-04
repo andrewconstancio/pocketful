@@ -53,6 +53,7 @@ final class SessionStore {
         insightsService: InsightsServicing = InsightsService(),
         dailyThoughtService: DailyThoughtServicing = DailyThoughtService(
             foundationModelService: FoundationModelService(),
+            transcriptionService: TranscriptionService(),
             storage: ThoughtStorage()
         )
     ) {

@@ -10,6 +10,13 @@ struct SavedInsight: Identifiable, Equatable, Hashable {
     var isUserWritten = true
 }
 
+/// A fresh question the model writes when the user asks for something to start their reflection with.
+@Generable
+struct GeneratedReflectionPrompt {
+    @Guide(description: "One simple question, 6 to 12 words, in plain everyday words, about one moment or action from the user's day. It must make sense on its own. Like 'What helped you slow down today?' or 'What will you be more intentional about today?'")
+    let prompt: String
+}
+
 /// The insights the model creates from the onboarding answers.
 @Generable
 struct OnboardingInsights {

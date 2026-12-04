@@ -40,9 +40,9 @@ struct TodaysThoughtView: View {
     }
     
     private var heading: some View {
-        HStack(spacing: 2) {
-            LottieView(animationName: "simple-sun", loopMode: .loop, speed: 1.0)
-                .frame(width: 45, height: 45)
+        HStack(spacing: 4) {
+            LottieView(animationName: "ai-movement", loopMode: .loop, speed: 0.5)
+                .frame(width: 30, height: 40)
             
             Text("Today's Thought")
                 .font(.system(size: 16))
@@ -63,10 +63,12 @@ struct TodaysThoughtView: View {
             }
         } label: {
             Image(systemName: "ellipsis")
-                .font(.system(size: 18))
-                .foregroundStyle(.textPrimary)
+                .font(.system(size: 20))
+                .fontWeight(.medium)
+                .foregroundStyle(.black)
                 .frame(width: 44, height: 44)
-                .contentShape(.rect)
+                .background(.appGreen.opacity(0.1))
+                .clipShape(Circle())
         }
         .accessibilityLabel("Thought options")
     }
@@ -81,7 +83,7 @@ struct TodaysThoughtView: View {
                     .font(.system(size: 20))
                     .fontWeight(.medium)
                     .foregroundStyle(.black)
-                    .frame(width: 44, height: 44)
+                    .frame(width: 33, height: 33)
                     .background(.appGreen.opacity(0.1))
                     .clipShape(Circle())
             }
