@@ -139,6 +139,9 @@ struct AddReflectionView: View {
 
     private var header: some View {
         HStack {
+            Text("Your Reflection")
+                .foregroundStyle(.textPrimary)
+                .font(FontManager.CormorantGaramond.bold.font(size: 22))
             Spacer()
             Button {
                 dismiss()
@@ -176,9 +179,9 @@ struct AddReflectionView: View {
 
     private var titles: some View {
         VStack {
-            Text("Your Reflection")
-                .foregroundStyle(.textPrimary)
-                .font(FontManager.CormorantGaramond.bold.font(size: 34))
+//            Text("Your Reflection")
+//                .foregroundStyle(.textPrimary)
+//                .font(FontManager.CormorantGaramond.bold.font(size: 34))
 
             Text(viewModel.reflectionPrompt.isEmpty
                  ? "It's also great to just repeat this phrase to yourself."
@@ -335,7 +338,6 @@ struct AddReflectionView: View {
         savedInsight: SavedInsight(id: "1", insight: Insight(
             reminder: "Slow down",
             body: "",
-            reflectionPrompt: "What helped you slow down today?",
             icon: .calm
         )),
         authService: PreviewAuthService(),

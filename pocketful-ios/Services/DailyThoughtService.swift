@@ -43,9 +43,9 @@ final class DailyThoughtService: DailyThoughtServicing {
     /// How many summarized reflections the first learned summary waits for, so it isn't built from a single day.
     private static let notesForFirstLearnedSummary = 3
 
-    /// Whether the user lets the model read what they wrote. On unless they turn it off in Profile.
+    /// Whether the user lets the model read what they wrote.
     private var isPersonalizing: Bool {
-        UserDefaults.standard.object(forKey: Constants.DefaultsKeys.personalizeWithReflections) as? Bool ?? true
+        UserDefaults.standard.personalizesWithUserText
     }
 
     init(foundationModelService: FoundationModelServicing, transcriptionService: TranscriptionServicing, storage: ThoughtStorage) {

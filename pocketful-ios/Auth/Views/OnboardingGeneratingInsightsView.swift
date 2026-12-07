@@ -26,6 +26,7 @@ struct OnboardingGeneratingInsightsView: View {
         .background(alignment: .bottom) {
             growingPlant
         }
+        .ignoresSafeArea()
         .background(.appBackground)
         .navigationBarBackButtonHidden()
         .task { await pulseHaptics() }

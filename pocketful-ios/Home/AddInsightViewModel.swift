@@ -4,14 +4,11 @@ import SwiftUI
 @Observable
 final class AddInsightViewModel {
 
-    // The reminder and prompt fields wrap onto more lines, so Return would add a line break; these drop it to keep each one a single phrase.
+    // The reminder field wraps onto more lines, so Return would add a line break; this drops it to keep it a single phrase.
     var reminder = "" {
         didSet { if reminder.contains("\n") { reminder.replace("\n", with: "") } }
     }
     var insightBody = ""
-    var reflectionPrompt = "" {
-        didSet { if reflectionPrompt.contains("\n") { reflectionPrompt.replace("\n", with: "") } }
-    }
     var icon: InsightIcon = .sparkles
 
     /// True while the save is in flight, to block double taps.
@@ -50,7 +47,6 @@ final class AddInsightViewModel {
         guard let generatedInsight = generatedInsights.last else { return true }
         return trimmed(reminder) != trimmed(generatedInsight.reminder)
             || trimmed(insightBody) != trimmed(generatedInsight.body)
-            || trimmed(reflectionPrompt) != trimmed(generatedInsight.reflectionPrompt)
     }
 
     /// How many insights the user already has, for the "5 / 8" indicator.
@@ -106,7 +102,6 @@ final class AddInsightViewModel {
             generatedInsights.append(insight)
             reminder = insight.reminder
             insightBody = insight.body
-            reflectionPrompt = insight.reflectionPrompt
             icon = insight.icon
             HapticManager.shared.triggerNotification(type: .success)
         } catch FoundationModelError.modelUnavailable {
@@ -153,7 +148,6 @@ final class AddInsightViewModel {
         let insight = Insight(
             reminder: trimmed(reminder),
             body: trimmed(insightBody),
-            reflectionPrompt: trimmed(reflectionPrompt),
             icon: icon
         )
 

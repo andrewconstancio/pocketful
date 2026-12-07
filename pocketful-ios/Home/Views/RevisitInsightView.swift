@@ -54,7 +54,7 @@ struct RevisitInsightView: View {
 }
 
 #Preview {
-    let insight = Insight(reminder: "Set boundaries at work", body: "", reflectionPrompt: "", icon: .calm)
+    let insight = Insight(reminder: "Set boundaries at work", body: "", icon: .calm)
     RevisitInsightView(
         savedInsight: SavedInsight(id: "1", insight: insight),
         lastReflectedAt: Calendar.current.date(byAdding: .day, value: -6, to: .now)

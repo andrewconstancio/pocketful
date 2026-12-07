@@ -8,6 +8,7 @@ enum OnboardingQuestion: Int, CaseIterable {
     case stressLevel
     case challengingMost
     case helpsTheBest
+    case ownWords
     case checkInTimes
 
     /// The step number shown in the progress header, starting at 1.

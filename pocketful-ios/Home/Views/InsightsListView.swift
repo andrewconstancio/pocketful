@@ -163,9 +163,9 @@ private struct InsightRow: View {
     InsightsListView(
         isLoaded: true,
         insights: [
-        SavedInsight(id: "1", insight: Insight(reminder: "Slow down", body: "", reflectionPrompt: "", icon: .calm)),
-        SavedInsight(id: "2", insight: Insight(reminder: "Be kind to yourself", body: "", reflectionPrompt: "", icon: .heart)),
-        SavedInsight(id: "3", insight: Insight(reminder: "Get outside", body: "", reflectionPrompt: "", icon: .leaf))
+        SavedInsight(id: "1", insight: Insight(reminder: "Slow down", body: "", icon: .calm)),
+        SavedInsight(id: "2", insight: Insight(reminder: "Be kind to yourself", body: "", icon: .heart)),
+        SavedInsight(id: "3", insight: Insight(reminder: "Get outside", body: "", icon: .leaf))
     ],
     reflectionActivity: [
         "1": ReflectionActivity(count: 4, lastReflectedAt: .now),

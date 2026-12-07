@@ -31,10 +31,6 @@ struct AddInsightView: View {
                     field("What it means") {
                         textField("Why this matters to you...", text: $viewModel.insightBody, minimumLines: 5)
                     }
-
-                    field("Reflection prompt", hint: "Optional. A question to answer when you reflect.") {
-                        textField("What helped you slow down today?", text: $viewModel.reflectionPrompt)
-                    }
                 }
                 .padding()
             }

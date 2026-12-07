@@ -106,7 +106,7 @@ struct JournalItemRow: View {
 }
 
 #Preview {
-    let savedInsight = SavedInsight(id: "1", insight: Insight(reminder: "Slow down", body: "", reflectionPrompt: "", icon: .calm))
+    let savedInsight = SavedInsight(id: "1", insight: Insight(reminder: "Slow down", body: "", icon: .calm))
     VStack(spacing: 12) {
         JournalItemRow(
             item: .entry(JournalEntry(id: "c", text: "Long day at work, but dinner with friends made up for it.", createdAt: .now)),

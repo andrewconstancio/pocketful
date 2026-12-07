@@ -62,7 +62,7 @@ struct ReflectionCardView: View {
 }
 
 #Preview {
-    let savedInsight = SavedInsight(id: "1", insight: Insight(reminder: "Slow down", body: "", reflectionPrompt: "", icon: .calm))
+    let savedInsight = SavedInsight(id: "1", insight: Insight(reminder: "Slow down", body: "", icon: .calm))
     VStack(spacing: 16) {
         ReflectionCardView(reflection: TreeReflection(
             id: "1",

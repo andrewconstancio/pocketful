@@ -266,3 +266,50 @@ struct PlantBudView: View {
         .scaleEffect(progress, anchor: .bottom)
     }
 }
+
+/// The mound of dirt the plant grows out of, with a few darker clumps scattered on it.
+struct DirtMoundView: View {
+    static let size = CGSize(width: 280, height: 56)
+
+    /// Spots for the clumps, in points inside the mound (0,0 is the top-left).
+    private let clumps: [(x: CGFloat, y: CGFloat, diameter: CGFloat)] = [
+        (70, 44, 6), (95, 51, 3), (112, 26, 4), (140, 47, 5),
+        (165, 33, 5), (205, 46, 7), (232, 52, 4)
+    ]
+
+    var body: some View {
+        ZStack {
+            DirtMoundShape()
+                .fill(LinearGradient(colors: [.barkBrown, .barkShade], startPoint: .top, endPoint: .bottom))
+            ForEach(clumps.indices, id: \.self) { index in
+                let clump = clumps[index]
+                Ellipse()
+                    .fill(.barkShade)
+                    .frame(width: clump.diameter * 1.4, height: clump.diameter)
+                    .position(x: clump.x, y: clump.y)
+            }
+        }
+        .frame(width: Self.size.width, height: Self.size.height)
+        .clipShape(DirtMoundShape())
+    }
+}
+
+/// A low, rounded hill: flat along the bottom, highest in the middle.
+struct DirtMoundShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX, y: rect.maxY))
+        path.addCurve(
+            to: CGPoint(x: rect.midX, y: rect.minY),
+            control1: CGPoint(x: rect.width * 0.18, y: rect.maxY),
+            control2: CGPoint(x: rect.width * 0.3, y: rect.minY)
+        )
+        path.addCurve(
+            to: CGPoint(x: rect.maxX, y: rect.maxY),
+            control1: CGPoint(x: rect.width * 0.7, y: rect.minY),
+            control2: CGPoint(x: rect.width * 0.82, y: rect.maxY)
+        )
+        path.closeSubpath()
+        return path
+    }
+}

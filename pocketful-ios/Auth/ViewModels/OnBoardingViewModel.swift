@@ -10,6 +10,9 @@ final class OnBoardingViewModel {
     /// The most times the user can regenerate each insight.
     static let maxRegenerationsPerInsight = 2
 
+    /// The most characters the user can type for what they want from Pocketful, so it fits the model's small context.
+    static let ownWordsCharacterLimit = 200
+
     /// What the user hopes to get more of, from the life goals page, most important first.
     private(set) var selectedLifeGoals: [LifeGoal] = []
     
@@ -30,6 +33,15 @@ final class OnBoardingViewModel {
 
     /// The name the user wants to be called.
     var nameText = ""
+
+    /// What the user hopes to get from Pocketful, in their own words; optional.
+    var ownWordsText = "" {
+        didSet {
+            if ownWordsText.count > Self.ownWordsCharacterLimit {
+                ownWordsText = String(ownWordsText.prefix(Self.ownWordsCharacterLimit))
+            }
+        }
+    }
 
     /// The question the questions screen is showing.
     private(set) var currentQuestion: OnboardingQuestion = .getToKnow
@@ -62,6 +74,17 @@ final class OnBoardingViewModel {
         nameText.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
+    /// The user's own words with leading and trailing spaces removed, or `nil` if they left it empty.
+    private var trimmedOwnWords: String? {
+        let trimmed = ownWordsText.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? nil : trimmed
+    }
+
+    /// True on an optional question the user left empty, so the button can say Skip.
+    var isSkippingCurrentQuestion: Bool {
+        currentQuestion == .ownWords && trimmedOwnWords == nil
+    }
+
     /// Whether the current question is answered, so Next can be tapped.
     var canContinue: Bool {
         switch currentQuestion {
@@ -71,6 +94,7 @@ final class OnBoardingViewModel {
         case .stressLevel: selectedStressLevel != nil
         case .challengingMost: !selectedChallengeAreas.isEmpty
         case .helpsTheBest: !selectedHelpsBest.isEmpty
+        case .ownWords: true
         case .checkInTimes: !selectedCheckInTimes.isEmpty || wantsNoCheckIns
         }
     }
@@ -91,7 +115,8 @@ final class OnBoardingViewModel {
             lifeGoals: selectedLifeGoals,
             stressLevel: selectedStressLevel,
             challengeAreas: selectedChallengeAreas,
-            helpsBest: selectedHelpsBest
+            helpsBest: selectedHelpsBest,
+            ownWords: trimmedOwnWords
         )
     }
 

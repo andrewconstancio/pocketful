@@ -50,6 +50,8 @@ struct OnboardingQuestionsView: View {
             OnboardingChallengingMostView()
         case .helpsTheBest:
             OnboardingHelpsTheBestView()
+        case .ownWords:
+            OnboardingOwnWordsView()
         case .checkInTimes:
             OnboardingCheckInTimesView()
         }
@@ -71,7 +73,7 @@ struct OnboardingQuestionsView: View {
                     Text("Generate My Insights")
                 }
             } else {
-                Text("Next")
+                Text(viewModel.isSkippingCurrentQuestion ? "Skip" : "Next")
             }
         }
         .buttonStyle(AppButtonStyle(

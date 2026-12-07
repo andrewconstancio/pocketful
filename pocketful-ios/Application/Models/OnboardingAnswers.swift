@@ -1,11 +1,14 @@
 import Foundation
 
-/// The user's onboarding answers, sent to the on-device model; only picked options, never free text, so nothing they type reaches the model.
+/// The user's onboarding answers, sent to the on-device model.
 struct OnboardingAnswers: Codable {
     let lifeGoals: [LifeGoal]
     let stressLevel: StressLevel?
     let challengeAreas: [ChallengeArea]
     let helpsBest: [HelpsBest]
+
+    /// What they hope to get from Pocketful, in their own words; `nil` if they skipped it.
+    var ownWords: String? = nil
 
     /// Snake case to match the other Firestore fields, like `created_at`.
     enum CodingKeys: String, CodingKey {
@@ -13,6 +16,7 @@ struct OnboardingAnswers: Codable {
         case stressLevel = "stress_level"
         case challengeAreas = "challenge_areas"
         case helpsBest = "helps_best"
+        case ownWords = "own_words"
     }
 
     /// The prompt for one insight; with a `focusIndex` it centers on the answers ranked at that position (0 is each list's #1 pick).
@@ -30,6 +34,10 @@ struct OnboardingAnswers: Codable {
         }
         lines.append("Challenging most, most important first: \(challengeAreas.map(\.title).joined(separator: ", "))")
         lines.append("Helps them feel best, most important first: \(helpsBest.map(\.title).joined(separator: ", "))")
+        // Left out when the user has turned off letting the model read what they write.
+        if let ownWords, UserDefaults.standard.personalizesWithUserText {
+            lines.append("What they want from Pocketful, in their own words:\n\"\"\"\n\(ownWords)\n\"\"\"")
+        }
         return lines.joined(separator: "\n")
     }
 
@@ -62,5 +70,6 @@ extension OnboardingAnswers {
         stressLevel = try container.decodeIfPresent(StressLevel.self, forKey: .stressLevel)
         challengeAreas = try container.decode([String].self, forKey: .challengeAreas).compactMap(ChallengeArea.init(rawValue:))
         helpsBest = try container.decode([HelpsBest].self, forKey: .helpsBest)
+        ownWords = try container.decodeIfPresent(String.self, forKey: .ownWords)
     }
 }

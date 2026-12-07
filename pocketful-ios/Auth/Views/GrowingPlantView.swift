@@ -12,7 +12,20 @@ struct GrowingPlantView: View {
     private let fadeOutSeconds = 0.8
     private let bloomSeconds = 1.4
 
+    /// How far the bottom of the stem sinks into the dirt, so it looks planted.
+    private let stemDepthInDirt: CGFloat = 8
+
+    /// The dirt stays put while the plant sways, fades and regrows on top of it.
     var body: some View {
+        ZStack(alignment: .bottom) {
+            plant
+                .padding(.bottom, DirtMoundView.size.height - stemDepthInDirt)
+            DirtMoundView()
+        }
+        .task { await growOnLoop() }
+    }
+
+    private var plant: some View {
         ZStack {
             ForEach(Self.stems.indices, id: \.self) { index in
                 stem(Self.stems[index])
@@ -38,7 +51,6 @@ struct GrowingPlantView: View {
             }
         }
         .opacity(isVisible ? 1 : 0)
-        .task { await growOnLoop() }
     }
 
     /// Grows, holds fully grown, fades out, then starts over; stops on its own when the screen goes away.

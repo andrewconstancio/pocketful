@@ -63,10 +63,10 @@ struct TodaysThoughtView: View {
             }
         } label: {
             Image(systemName: "ellipsis")
-                .font(.system(size: 20))
+                .font(.system(size: 16))
                 .fontWeight(.medium)
                 .foregroundStyle(.black)
-                .frame(width: 44, height: 44)
+                .frame(width: 35, height: 35)
                 .background(.appGreen.opacity(0.1))
                 .clipShape(Circle())
         }
@@ -83,7 +83,7 @@ struct TodaysThoughtView: View {
                     .font(.system(size: 20))
                     .fontWeight(.medium)
                     .foregroundStyle(.black)
-                    .frame(width: 33, height: 33)
+                    .frame(width: 44, height: 44)
                     .background(.appGreen.opacity(0.1))
                     .clipShape(Circle())
             }

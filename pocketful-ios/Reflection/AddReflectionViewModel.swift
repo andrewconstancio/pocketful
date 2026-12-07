@@ -27,8 +27,8 @@ final class AddReflectionViewModel {
     /// An alert to present to the user.
     var activeAlert: AppAlert?
 
-    /// The question shown under the title; starts as the insight's own and changes when the user asks the model for another.
-    private(set) var reflectionPrompt: String
+    /// The question shown under the title; empty until the user asks the model for one.
+    private(set) var reflectionPrompt = ""
 
     /// True while the model is writing a new prompt.
     private(set) var isGeneratingPrompt = false
@@ -42,7 +42,7 @@ final class AddReflectionViewModel {
     }
 
     /// Every prompt seen so far, so the model doesn't repeat one.
-    private var shownPrompts: [String]
+    private var shownPrompts: [String] = []
 
     /// Whether the user lets the model read what they wrote. On unless they turn it off in Profile.
     private var isPersonalizing: Bool {
@@ -69,9 +69,6 @@ final class AddReflectionViewModel {
         self.dailyThoughtService = dailyThoughtService
         self.foundationModelService = foundationModelService
         self.toastCenter = toastCenter
-        let insightPrompt = savedInsight.insight.reflectionPrompt
-        self.reflectionPrompt = insightPrompt
-        self.shownPrompts = insightPrompt.isEmpty ? [] : [insightPrompt]
     }
 
     /// Asks the on-device model for a new question to help the user get started.
