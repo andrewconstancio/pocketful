@@ -27,7 +27,7 @@ final class HomeViewModel {
     /// Whether today's thought was just written rather than loaded from disk, so it gets typed out.
     private(set) var isTodaysThoughtNew = false
 
-    /// Whether loading today's thought has finished, so the placeholder stops even if it failed.
+    /// Whether loading today's thought has finished, so the skeleton stops even if it failed.
     private(set) var hasLoadedTodaysThought = false
 
     /// True while a new thought is being written after the user asked for one.
@@ -72,6 +72,9 @@ final class HomeViewModel {
     /// The user's running total of water points; nil until it loads.
     private(set) var waterPoints: Int?
 
+    /// Whether water points have loaded once, even if that failed.
+    private(set) var hasLoadedWaterPoints = false
+
     /// Shown when the model can't write a thought, so the card is never blank.
     private static let backupThought = DailyThought(
         thought: "Progress doesn't always look like a big leap. Small, consistent actions still move you forward.",
@@ -106,7 +109,7 @@ final class HomeViewModel {
             newThoughtsLeft = dailyThoughtService.newThoughtsLeftToday(uid: uid)
             return
         }
-        // A new thought is written from the insights, so keep the placeholder until they've loaded.
+        // A new thought is written from the insights, so keep the skeleton until they've loaded.
         guard hasLoadedInsights else { return }
         do {
             let thought = try await dailyThoughtService.pickTodaysThought(uid: uid, insights: insights)
@@ -122,7 +125,7 @@ final class HomeViewModel {
     /// Replaces today's thought with a new one; keeps the current one and shows an alert if that fails.
     func writeNewThought() async {
         guard !isWritingNewThought, let uid = authService.currentUserId else { return }
-        // Checked before the placeholder shows, so tapping at the limit doesn't flash the loading bars.
+        // Checked before the skeleton shows, so tapping at the limit doesn't flash it.
         guard dailyThoughtService.newThoughtsLeftToday(uid: uid) > 0 else {
             newThoughtsLeft = 0
             activeAlert = Self.newThoughtLimitAlert
@@ -226,6 +229,7 @@ final class HomeViewModel {
     /// Loads the water points shown on the tree card.
     func loadWaterPoints() async {
         guard let uid = authService.currentUserId else { return }
+        defer { hasLoadedWaterPoints = true }
         // A failed load only hides the number, which isn't worth an alert.
         waterPoints = try? await reflectionsService.fetchWaterPoints(uid: uid)
     }

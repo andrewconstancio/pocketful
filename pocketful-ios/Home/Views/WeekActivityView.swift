@@ -8,8 +8,8 @@ struct WeekActivityView: View {
     /// The start of each day the user reflected or journaled.
     let activeDays: Set<Date>
 
-    /// Nil while loading, so "Start a streak today" doesn't flash before the real count.
-    let streak: Int?
+    /// How many days in a row the user has been active.
+    let streak: Int
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -43,11 +43,9 @@ struct WeekActivityView: View {
 
             Spacer()
 
-            if let streak {
-                Text(streakText(streak))
-                    .font(.system(size: 14, weight: .medium))
-                    .foregroundStyle(.textPrimary.opacity(0.5))
-            }
+            Text(streakText(streak))
+                .font(.system(size: 14, weight: .medium))
+                .foregroundStyle(.textPrimary.opacity(0.5))
         }
     }
 

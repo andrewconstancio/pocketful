@@ -11,19 +11,12 @@ struct TodaysThoughtView: View {
         VStack(alignment: .leading, spacing: 8) {
             heading
             
-            Group {
-                // The placeholder swaps in while a new thought is written, so the new one types out fresh.
-                if homeViewModel.isWritingNewThought {
-                    TodaysThoughtPlaceholderView()
-                } else if let thought = homeViewModel.todaysThought {
-                    TodaysThoughtTextView(text: thought.thought, typesOut: homeViewModel.isTodaysThoughtNew)
-                } else if !homeViewModel.hasLoadedTodaysThought {
-                    TodaysThoughtPlaceholderView()
-                }
-            }
-            // Narrower than the card so the text doesn't run over the flower.
-            .containerRelativeFrame(.horizontal, alignment: .leading) { width, _ in
-                width * 2 / 3
+            if let thought = homeViewModel.todaysThought {
+                TodaysThoughtTextView(text: thought.thought, typesOut: homeViewModel.isTodaysThoughtNew)
+                    // Narrower than the card so the text doesn't run over the flower.
+                    .containerRelativeFrame(.horizontal, alignment: .leading) { width, _ in
+                        width * 2 / 3
+                    }
             }
 
             Spacer().frame(height: 20)

@@ -3,10 +3,7 @@ import Lottie
 
 /// The user's insights on the home page, showing each one's icon, title and reminder.
 struct InsightsListView: View {
-    /// A flag if the insights haved loaded.
-    var isLoaded: Bool
-    
-    ///  The List of insights to show.
+    /// The list of insights to show.
     let insights: [SavedInsight]
 
     /// Each insight's reflection count and last date, keyed by insight ID.
@@ -19,19 +16,14 @@ struct InsightsListView: View {
         VStack(alignment: .leading, spacing: 16) {
             header
             
-            if isLoaded {
-                if insights.isEmpty {
-                    Text("Add your first insight")
-                        .foregroundStyle(.textPrimary.opacity(0.7))
-                        .font(FontManager.CormorantGaramond.regular.font(size: 18))
-                } else {
-                    ForEach(insights) { savedInsight in
-                        InsightRow(savedInsight: savedInsight, activity: reflectionActivity[savedInsight.id])
-                    }
+            if insights.isEmpty {
+                Text("Add your first insight")
+                    .foregroundStyle(.textPrimary.opacity(0.7))
+                    .font(FontManager.CormorantGaramond.regular.font(size: 18))
+            } else {
+                ForEach(insights) { savedInsight in
+                    InsightRow(savedInsight: savedInsight, activity: reflectionActivity[savedInsight.id])
                 }
-            }
-            else {
-                loading
             }
         }
         .padding()
@@ -42,16 +34,6 @@ struct InsightsListView: View {
         )
     }
     
-    private var loading: some View {
-        ForEach(0..<3, id: \.self) { _ in
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Stay Present")
-                Text("Practice deep breathing or meditation for a few minutes each day. ")
-            }
-            .redacted(reason: .placeholder)
-        }
-    }
-
     /// The "Your Insights" title with the + button on the right.
     private var header: some View {
         HStack {
@@ -123,7 +105,7 @@ private struct InsightRow: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(insight.reminder)
                         .foregroundStyle(.textPrimary)
-                        .font(FontManager.CormorantGaramond.bold.font(size: 24))
+                        .font(FontManager.CormorantGaramond.bold.font(size: 20))
 
                     if let activityText {
                         Text(activityText)
@@ -161,7 +143,6 @@ private struct InsightRow: View {
 
 #Preview {
     InsightsListView(
-        isLoaded: true,
         insights: [
         SavedInsight(id: "1", insight: Insight(reminder: "Slow down", body: "", icon: .calm)),
         SavedInsight(id: "2", insight: Insight(reminder: "Be kind to yourself", body: "", icon: .heart)),

@@ -4,9 +4,6 @@ enum Constants {
 
         /// Whether the on-device model may read what the user writes. Missing means on.
         static let personalizeWithReflections = "personalizeWithReflections"
-
-        /// Whether the journal had anything in it last time it loaded.
-        static let journalHasItems = "journalHasItems"
     }
 
     /// Firestore collection names, shared so reads and writes always use the same paths.

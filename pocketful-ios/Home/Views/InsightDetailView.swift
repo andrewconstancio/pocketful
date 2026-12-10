@@ -119,7 +119,7 @@ struct InsightDetailView: View {
     private var header: some View {
         HStack(alignment: .top, spacing: 12) {
             LottieView(animationName: insight.icon.lottieName, loopMode: .loop, speed: 0.5, tint: .textPrimary)
-                .frame(width: 44, height: 44)
+                .frame(width: 54, height: 54)
                 .scaleEffect(insight.icon.lottieScale)
 
             Text(insight.reminder)

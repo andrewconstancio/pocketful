@@ -10,8 +10,6 @@ struct LatestJournalEntryView: View {
     /// Nil when the user hasn't written an entry yet.
     let entry: JournalEntry?
 
-    let isLoaded: Bool
-
     var body: some View {
         Button {
             HapticManager.shared.triggerImpact()
@@ -45,13 +43,9 @@ struct LatestJournalEntryView: View {
                 .font(FontManager.CormorantGaramond.medium.font(size: 18))
                 .lineLimit(3)
                 .multilineTextAlignment(.leading)
-        } else if isLoaded {
+        } else {
             Text("Write your first entry")
                 .font(FontManager.CormorantGaramond.bold.font(size: 18))
-        } else {
-            Text("Felt calmer after a walk today.")
-                .font(FontManager.CormorantGaramond.medium.font(size: 18))
-                .redacted(reason: .placeholder)
         }
     }
 
@@ -66,8 +60,7 @@ struct LatestJournalEntryView: View {
 
 #Preview {
     LatestJournalEntryView(
-        entry: JournalEntry(id: "1", text: "Felt calmer after the walk. Want to keep doing that before work.", createdAt: .now),
-        isLoaded: true
+        entry: JournalEntry(id: "1", text: "Felt calmer after the walk. Want to keep doing that before work.", createdAt: .now)
     )
     .frame(width: 180, height: 180)
     .padding()

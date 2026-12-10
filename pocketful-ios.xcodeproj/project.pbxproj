@@ -102,7 +102,7 @@
 		1CC37628307E5AD600173B34 /* Color.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CC37627307E5AD400173B34 /* Color.swift */; };
 		AD0E1E7E0000000000000008 /* UserDefaults.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD0E1E7E0000000000000007 /* UserDefaults.swift */; };
 		1CF1A0023090000000ABCDEF /* OnboardingInsightsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CF1A0013090000000ABCDEF /* OnboardingInsightsView.swift */; };
-		7A3F91E2B4C5D6E7F8091A2C /* TodaysThoughtPlaceholderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A3F91E2B4C5D6E7F8091A2B /* TodaysThoughtPlaceholderView.swift */; };
+		7A3F91E2B4C5D6E7F8091A2C /* HomeSectionSkeletonView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A3F91E2B4C5D6E7F8091A2B /* HomeSectionSkeletonView.swift */; };
 		1CA7EE0230C0000100AA0001 /* TreeReflection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CA7EE0130C0000100AA0001 /* TreeReflection.swift */; };
 		1CA7EE0430C0000100AA0001 /* TreeSkeleton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CA7EE0330C0000100AA0001 /* TreeSkeleton.swift */; };
 		1CA7EE0630C0000100AA0001 /* TreeLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CA7EE0530C0000100AA0001 /* TreeLayout.swift */; };
@@ -131,7 +131,6 @@
 		1CB0A0013100000100AA0232 /* AddJournalEntryViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CB0A0013100000100AA0231 /* AddJournalEntryViewModel.swift */; };
 		1CB0A0013100000100AA0242 /* AddJournalEntryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CB0A0013100000100AA0241 /* AddJournalEntryView.swift */; };
 		1CB0A0013100000100AA0302 /* JournalSkeletonView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CB0A0013100000100AA0301 /* JournalSkeletonView.swift */; };
-		1CB0A0013100000100AA0402 /* JournalLoadingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CB0A0013100000100AA0401 /* JournalLoadingView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -226,7 +225,7 @@
 		1CC37627307E5AD400173B34 /* Color.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Color.swift; sourceTree = "<group>"; };
 		AD0E1E7E0000000000000007 /* UserDefaults.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserDefaults.swift; sourceTree = "<group>"; };
 		1CF1A0013090000000ABCDEF /* OnboardingInsightsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingInsightsView.swift; sourceTree = "<group>"; };
-		7A3F91E2B4C5D6E7F8091A2B /* TodaysThoughtPlaceholderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodaysThoughtPlaceholderView.swift; sourceTree = "<group>"; };
+		7A3F91E2B4C5D6E7F8091A2B /* HomeSectionSkeletonView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeSectionSkeletonView.swift; sourceTree = "<group>"; };
 		1CA7EE0130C0000100AA0001 /* TreeReflection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TreeReflection.swift; sourceTree = "<group>"; };
 		1CA7EE0330C0000100AA0001 /* TreeSkeleton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TreeSkeleton.swift; sourceTree = "<group>"; };
 		1CA7EE0530C0000100AA0001 /* TreeLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TreeLayout.swift; sourceTree = "<group>"; };
@@ -255,7 +254,6 @@
 		1CB0A0013100000100AA0231 /* AddJournalEntryViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddJournalEntryViewModel.swift; sourceTree = "<group>"; };
 		1CB0A0013100000100AA0241 /* AddJournalEntryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddJournalEntryView.swift; sourceTree = "<group>"; };
 		1CB0A0013100000100AA0301 /* JournalSkeletonView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JournalSkeletonView.swift; sourceTree = "<group>"; };
-		1CB0A0013100000100AA0401 /* JournalLoadingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JournalLoadingView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -309,7 +307,7 @@
 				1CA0B00230C0000100AA0001 /* TreeProgressCardView.swift */,
 				1CA0B00330C0000100AA0001 /* LatestJournalEntryView.swift */,
 				1C0125CA308EE8800089119A /* TodaysThoughtTextView.swift */,
-				7A3F91E2B4C5D6E7F8091A2B /* TodaysThoughtPlaceholderView.swift */,
+				7A3F91E2B4C5D6E7F8091A2B /* HomeSectionSkeletonView.swift */,
 				1C0125CC308EE8800089119A /* InsightsListView.swift */,
 				1C0125CE308EE8800089119A /* HomeBackgroundView.swift */,
 				1C54F61A3098C92900BF093F /* TodaysThoughtView.swift */,
@@ -368,7 +366,6 @@
 				1CB0A0013100000100AA0031 /* JournalItemRow.swift */,
 				1CB0A0013100000100AA0241 /* AddJournalEntryView.swift */,
 				1CB0A0013100000100AA0301 /* JournalSkeletonView.swift */,
-				1CB0A0013100000100AA0401 /* JournalLoadingView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -757,7 +754,7 @@
 				1CA0B00230C0000100AA0002 /* TreeProgressCardView.swift in Sources */,
 				1CA0B00330C0000100AA0002 /* LatestJournalEntryView.swift in Sources */,
 				1C0125CB308EE8800089119A /* TodaysThoughtTextView.swift in Sources */,
-				7A3F91E2B4C5D6E7F8091A2C /* TodaysThoughtPlaceholderView.swift in Sources */,
+				7A3F91E2B4C5D6E7F8091A2C /* HomeSectionSkeletonView.swift in Sources */,
 				1C0125CD308EE8800089119A /* InsightsListView.swift in Sources */,
 				1C0125CF308EE8800089119A /* HomeBackgroundView.swift in Sources */,
 				1CAC145D3088F000005846CF /* OnboardingTextBox.swift in Sources */,
@@ -802,7 +799,6 @@
 				1CB0A0013100000100AA0232 /* AddJournalEntryViewModel.swift in Sources */,
 				1CB0A0013100000100AA0242 /* AddJournalEntryView.swift in Sources */,
 				1CB0A0013100000100AA0302 /* JournalSkeletonView.swift in Sources */,
-				1CB0A0013100000100AA0402 /* JournalLoadingView.swift in Sources */,
 				1CB0A0013100000100AA0002 /* JournalViewModel.swift in Sources */,
 				1CB0A0013100000100AA0012 /* JournalDay.swift in Sources */,
 				1CB0A0013100000100AA0022 /* JournalRoute.swift in Sources */,

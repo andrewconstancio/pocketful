@@ -28,18 +28,20 @@ struct HomeView: View {
                 header
                 Spacer().frame(height: 20)
 
-                WeekActivityView(
-                    days: homeViewModel.daysThisWeek,
-                    activeDays: homeViewModel.activeDays,
-                    streak: homeViewModel.currentStreak
-                )
-                .dashedOutline()
-                .padding(.bottom, 12)
+                // Also swaps in while a new thought is written, so the new one types out fresh.
+                if homeViewModel.hasLoadedTodaysThought && !homeViewModel.isWritingNewThought {
+                    TodaysThoughtView(homeViewModel: homeViewModel)
+                        .dashedOutline()
+                } else {
+                    HomeSectionSkeletonView(height: 295)
+                        .dashedOutline()
+                }
 
-                TodaysThoughtView(homeViewModel: homeViewModel)
-                    .dashedOutline()
-
-                if let savedInsight = homeViewModel.insightToRevisit {
+                if !homeViewModel.hasLoadedReflectionActivity {
+                    HomeSectionSkeletonView(height: 135)
+                        .dashedOutline()
+                        .padding(.top, 12)
+                } else if let savedInsight = homeViewModel.insightToRevisit {
                     RevisitInsightView(
                         savedInsight: savedInsight,
                         lastReflectedAt: homeViewModel.reflectionActivity[savedInsight.id]?.lastReflectedAt
@@ -48,32 +50,60 @@ struct HomeView: View {
                     .padding(.top, 12)
                 }
 
+                Group {
+                    if homeViewModel.hasLoadedInsights {
+                        InsightsListView(
+                            insights: homeViewModel.insights,
+                            reflectionActivity: homeViewModel.reflectionActivity
+                        ) {
+                            HapticManager.shared.triggerImpact()
+                            isAddingInsight = true
+                        }
+                    } else {
+                        HomeSectionSkeletonView(height: 360)
+                    }
+                }
+                .dashedOutline()
+                .padding(.top, 12)
+
+                Group {
+                    if let streak = homeViewModel.currentStreak {
+                        WeekActivityView(
+                            days: homeViewModel.daysThisWeek,
+                            activeDays: homeViewModel.activeDays,
+                            streak: streak
+                        )
+                    } else {
+                        HomeSectionSkeletonView(height: 116)
+                    }
+                }
+                .dashedOutline()
+                .padding(.top, 12)
+
                 HStack(spacing: 12) {
-                    TreeProgressCardView(
-                        reflectionCount: homeViewModel.totalReflectionCount,
-                        waterPoints: homeViewModel.waterPoints
-                    )
+                    Group {
+                        if homeViewModel.hasLoadedReflectionActivity && homeViewModel.hasLoadedWaterPoints {
+                            TreeProgressCardView(
+                                reflectionCount: homeViewModel.totalReflectionCount,
+                                waterPoints: homeViewModel.waterPoints
+                            )
+                        } else {
+                            HomeSectionSkeletonView(height: 160)
+                        }
+                    }
                     .dashedOutline()
 
-                    LatestJournalEntryView(
-                        entry: homeViewModel.latestJournalEntry,
-                        isLoaded: homeViewModel.hasLoadedJournal
-                    )
+                    Group {
+                        if homeViewModel.hasLoadedJournal {
+                            LatestJournalEntryView(entry: homeViewModel.latestJournalEntry)
+                        } else {
+                            HomeSectionSkeletonView(height: 160)
+                        }
+                    }
                     .dashedOutline()
                 }
                 // Lets both cards stretch to the taller one's height.
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 12)
-
-                InsightsListView(
-                    isLoaded: homeViewModel.hasLoadedInsights,
-                    insights: homeViewModel.insights,
-                    reflectionActivity: homeViewModel.reflectionActivity
-                ) {
-                    HapticManager.shared.triggerImpact()
-                    isAddingInsight = true
-                }
-                .dashedOutline()
                 .padding(.top, 12)
             }
             .frame(maxWidth: .infinity, alignment: .topLeading)

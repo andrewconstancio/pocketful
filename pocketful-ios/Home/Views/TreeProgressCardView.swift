@@ -9,7 +9,7 @@ struct TreeProgressCardView: View {
 
     let reflectionCount: Int
 
-    /// Nil until it loads, so the row stays hidden instead of showing 0.
+    /// Nil if it couldn't load, so the row stays hidden instead of showing 0.
     let waterPoints: Int?
 
     var body: some View {

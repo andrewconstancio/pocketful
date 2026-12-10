@@ -139,8 +139,10 @@ struct TreeLayout {
         petalsPath = petals
         flowerCentersPath = flowerCenters
 
+        let slotCount = max(grownSlotCount, (reflections.map(\.treeSlot).max() ?? -1) + 1)
+        let markerPositions = Self.markerPositions(slotCount: slotCount, seedText: seedText, skeleton: skeleton, growthOrder: growthOrder)
         markers = reflections.map { reflection in
-            TreeMarker(reflection: reflection, position: Self.markerPosition(forSlot: reflection.treeSlot, growthOrder: growthOrder))
+            TreeMarker(reflection: reflection, position: markerPositions[reflection.treeSlot])
         }
 
         let minX = boundsPoints.map(\.x).min() ?? -100
@@ -200,12 +202,60 @@ struct TreeLayout {
         return (startWidths, endWidths)
     }
 
-    /// The tip of the newest branch that slot unlocked. Once the tree is fully grown, extra slots spread over the existing branches.
-    private static func markerPosition(forSlot slot: Int, growthOrder: [TreeBranch]) -> CGPoint {
-        let unlockedBranch = starterBranchCount + slot * branchesPerReflection + branchesPerReflection - 1
-        if unlockedBranch < growthOrder.count {
-            return growthOrder[unlockedBranch].end
+    /// Where each slot's marker sits, indexed by slot. Each slot takes the branch tip, out of those unlocked by then,
+    /// that's farthest from every earlier slot's marker, so cards spread over the crown instead of bunching up.
+    /// Picks are made on the fully grown tree so a marker stays on the same branch as the tree grows.
+    private static func markerPositions(slotCount: Int, seedText: String, skeleton: TreeSkeleton, growthOrder: [TreeBranch]) -> [CGPoint] {
+        guard slotCount > 0 else { return [] }
+        let grownTree = TreeSkeleton(seedText: seedText, growth: 1)
+
+        var positions: [CGPoint] = []
+        var pickedTips: [CGPoint] = []
+        var candidateIDs: [Int] = []
+        var candidateTips: [CGPoint] = []
+        // How close each candidate is to its nearest picked marker.
+        var candidateSpacing: [CGFloat] = []
+        // Skip the trunk, which has no room for a card at its tip.
+        var nextCandidate = 1
+
+        for slot in 0..<slotCount {
+            let unlockedCount = starterBranchCount + (slot + 1) * branchesPerReflection
+            guard unlockedCount <= growthOrder.count else {
+                positions.append(overflowMarkerPosition(forSlot: slot, growthOrder: growthOrder))
+                continue
+            }
+            while nextCandidate < unlockedCount {
+                let id = growthOrder[nextCandidate].id
+                let tip = grownTree.branches[id].end
+                candidateIDs.append(id)
+                candidateTips.append(tip)
+                candidateSpacing.append(pickedTips.map { cardSpacing(tip, $0) }.min() ?? .infinity)
+                nextCandidate += 1
+            }
+
+            // On a tie the newest branch wins, so the first marker sits on the branch it grew with.
+            var best = 0
+            for index in candidateSpacing.indices where candidateSpacing[index] >= candidateSpacing[best] {
+                best = index
+            }
+            let pickedTip = candidateTips[best]
+            pickedTips.append(pickedTip)
+            for index in candidateSpacing.indices {
+                candidateSpacing[index] = min(candidateSpacing[index], cardSpacing(candidateTips[index], pickedTip))
+            }
+            positions.append(skeleton.branches[candidateIDs[best]].end)
         }
+        return positions
+    }
+
+    /// How far apart two cards centered on these points are, counted so a wide, short card needs more room sideways than up and down.
+    private static func cardSpacing(_ first: CGPoint, _ second: CGPoint) -> CGFloat {
+        let cardAspect = ReflectionCardView.size.width / ReflectionCardView.size.height
+        return max(abs(first.x - second.x), abs(first.y - second.y) * cardAspect)
+    }
+
+    /// Once the tree is fully grown, extra slots spread over the existing branches.
+    private static func overflowMarkerPosition(forSlot slot: Int, growthOrder: [TreeBranch]) -> CGPoint {
         // Step through the branches with a prime stride so these markers scatter instead of bunching up.
         let reusableCount = growthOrder.count - starterBranchCount
         let branch = growthOrder[starterBranchCount + (slot * 7919) % reusableCount]
