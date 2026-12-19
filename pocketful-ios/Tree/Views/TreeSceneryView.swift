@@ -3,6 +3,7 @@ import SwiftUI
 /// The sky, sun, clouds, birds, and hills behind the tree. Far-away things move less than the tree when the user pans or zooms, so the scene feels deep.
 struct TreeSceneryView: View {
     let viewport: TreeViewport
+    let showsBirds: Bool
 
     /// Freezes the scene when the user has turned on Reduce Motion in Settings.
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -40,7 +41,9 @@ struct TreeSceneryView: View {
                 drawSky(in: context, size: size)
                 drawSun(in: context, size: size, shift: shift, time: time)
                 drawClouds(in: context, size: size, shift: shift, time: time)
-                drawBirds(in: context, size: size, shift: shift, time: time)
+                if showsBirds {
+                    drawBirds(in: context, size: size, shift: shift, time: time)
+                }
                 drawHills(in: context, size: size, shift: shift, time: time)
                 drawBottomFade(in: context, size: size)
             }

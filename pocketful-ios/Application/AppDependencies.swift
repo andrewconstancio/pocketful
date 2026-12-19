@@ -14,6 +14,7 @@ final class AppDependencies {
     let dailyThoughtService: DailyThoughtServicing
     let savedThoughtsService: SavedThoughtsServicing
     let accountDeletionService: AccountDeletionServicing
+    let insightReportsService: InsightReportsServicing
     
     // MARK: - Stores
     
@@ -36,7 +37,8 @@ final class AppDependencies {
         journalService: JournalServicing = JournalService(),
         dailyThoughtService: DailyThoughtServicing? = nil,
         savedThoughtsService: SavedThoughtsServicing = SavedThoughtsService(),
-        accountDeletionService: AccountDeletionServicing = AccountDeletionService()
+        accountDeletionService: AccountDeletionServicing = AccountDeletionService(),
+        insightReportsService: InsightReportsServicing = InsightReportsService()
     ) {
         self.authService                = authService
         self.foundationModelService     = foundationModelService
@@ -52,6 +54,7 @@ final class AppDependencies {
         )
         self.savedThoughtsService       = savedThoughtsService
         self.accountDeletionService     = accountDeletionService
+        self.insightReportsService      = insightReportsService
         
         self.router                     = AppRouter()
         self.session                    = SessionStore(
@@ -97,6 +100,7 @@ final class AppDependencies {
             authService: authService,
             foundationModelService: foundationModelService,
             insightsService: insightsService,
+            dailyThoughtService: dailyThoughtService,
             userService: userService,
             existingInsights: existingInsights,
             onInsightSaved: onInsightSaved
@@ -153,6 +157,15 @@ final class AppDependencies {
             dailyThoughtService: dailyThoughtService,
             foundationModelService: foundationModelService,
             toastCenter: toastCenter
+        )
+    }
+
+    func makeReportInsightViewModel(insight: Insight, onReportSent: @escaping () -> Void) -> ReportInsightViewModel {
+        ReportInsightViewModel(
+            insight: insight,
+            authService: authService,
+            insightReportsService: insightReportsService,
+            onReportSent: onReportSent
         )
     }
 

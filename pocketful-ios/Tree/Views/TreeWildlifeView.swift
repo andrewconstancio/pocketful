@@ -4,6 +4,9 @@ import SwiftUI
 /// Butterflies and leaves live in tree coordinates, so they stay around the branches when the user pans or zooms.
 struct TreeWildlifeView: View {
     let viewport: TreeViewport
+    let showsButterflies: Bool
+    /// Petals only fall once the tree has flowers.
+    let showsPetals: Bool
 
     /// Freezes everything when the user has turned on Reduce Motion in Settings.
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -32,8 +35,10 @@ struct TreeWildlifeView: View {
             Canvas { context, size in
                 drawPollen(in: context, size: size, time: time)
                 drawFallingLeaves(in: context, time: time)
-                for butterfly in Self.butterflies {
-                    drawButterfly(butterfly, in: context, time: time)
+                if showsButterflies {
+                    for butterfly in Self.butterflies {
+                        drawButterfly(butterfly, in: context, time: time)
+                    }
                 }
             }
         }
@@ -122,6 +127,7 @@ struct TreeWildlifeView: View {
             case 1:
                 leaf.fill(leafShape(length: leafLength), with: .color(.leafShade))
             default:
+                guard showsPetals else { continue }
                 let petal = leafLength * 0.5
                 leaf.fill(Path(ellipseIn: CGRect(x: -petal / 2, y: -petal * 0.3, width: petal, height: petal * 0.6)), with: .color(.flowerPetal))
             }

@@ -30,12 +30,16 @@ struct TreeGrowthPreview: View {
         return TreeLayout(seedText: "preview-user", reflections: reflections, grownSlotCount: count)
     }
 
+    private var stage: TreeStage {
+        TreeStage(waterPoints: Int(reflectionCount) * ReflectionsService.waterPointsPerReflection)
+    }
+
     var body: some View {
         VStack(spacing: 12) {
-            TreeCanvasView(layout: layout, camera: TreeCamera(scale: zoom), onOpenReflection: { _ in })
+            TreeCanvasView(layout: layout, stage: stage, camera: TreeCamera(scale: zoom), onOpenReflection: { _ in })
 
             VStack(spacing: 8) {
-                Text("\(Int(reflectionCount)) reflections")
+                Text("\(Int(reflectionCount)) reflections · \(stage.name)")
                 Slider(value: $reflectionCount, in: 0...Double(Self.fullyGrownCount + 20), step: 1)
                 Text("Zoom \(zoom, format: .number.precision(.fractionLength(1)))x")
                 Slider(value: $zoom, in: 1...Double(TreeCamera.maxScale))

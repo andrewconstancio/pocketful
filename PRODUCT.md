@@ -25,6 +25,7 @@ What the app is for and where it's headed, so feature work in any session builds
 | Reflections: voice and typed | Built |
 | Personalizing from reflections: typed and voice reflections (transcribed on device) are summarized on device, merged into a weekly "what we've learned" summary, and used in daily thoughts | Built, not yet tested on device |
 | Tree that grows with reflections, water points | Built |
+| Tree stages (Seedling → Old Growth) unlocking butterflies, animals, flowers, birds; one-time level-up card | Built, tested in simulator |
 | Journal: timeline and free entries | Built |
 | Home: week streak, revisit nudge, tree and journal cards | Built, not yet tested on device |
 | Check-ins during the day (notifications) | Not started (`NotificationView` is a stub) |

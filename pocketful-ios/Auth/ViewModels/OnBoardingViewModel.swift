@@ -10,6 +10,9 @@ final class OnBoardingViewModel {
     /// The most times the user can regenerate each insight.
     static let maxRegenerationsPerInsight = 2
 
+    /// How many times to ask the model for an insight unlike the ones already shown before giving up.
+    private static let maxGenerationAttempts = 5
+
     /// The most characters the user can type for what they want from Pocketful, so it fits the model's small context.
     static let ownWordsCharacterLimit = 200
 
@@ -54,6 +57,9 @@ final class OnBoardingViewModel {
 
     /// How many times each insight has been regenerated, keyed by its position in the list.
     private var regenerationCounts: [Int: Int] = [:]
+
+    /// Insights the user regenerated away, so a later regenerate doesn't bring one back.
+    private var replacedInsights: [Insight] = []
 
     /// True while the Finish save is in flight, to block double taps.
     private(set) var isCompletingOnboarding = false
@@ -123,8 +129,10 @@ final class OnBoardingViewModel {
     /// Makes insights from the answers with the on-device model; nothing is saved until Finish.
     func generateInsights() async {
         do {
-            insights = try await foundationModelService.generateInsights(from: answers)
+            let generated = try await foundationModelService.generateInsights(from: answers).insights
+            insights = OnboardingInsights(insights: await replacingRepeats(in: generated))
             regenerationCounts = [:]
+            replacedInsights = []
         } catch {
             activeAlert = AppAlert(title: "Oops!", message: "Something went wrong. Please try again later.")
         }
@@ -137,24 +145,77 @@ final class OnBoardingViewModel {
 
     /// Swaps one insight for a newly written one and leaves the others alone.
     func regenerateInsight(at index: Int) async {
+        guard regenerationsLeft(at: index) > 0 else { return }
+        if await replaceInsight(at: index) {
+            regenerationCounts[index, default: 0] += 1
+        }
+    }
+
+    /// Swaps a reported insight for a new one; it doesn't use up a regeneration, since the user didn't choose to spend one.
+    func replaceReportedInsight(at index: Int) async {
+        await replaceInsight(at: index)
+    }
+
+    /// Writes a new insight in place of the one at `index`, steering away from every insight shown so far; returns true if it was replaced.
+    @discardableResult
+    private func replaceInsight(at index: Int) async -> Bool {
         guard regeneratingInsightIndex == nil,
-              regenerationsLeft(at: index) > 0,
               let currentInsights = insights?.insights,
-              currentInsights.indices.contains(index) else { return }
+              currentInsights.indices.contains(index) else { return false }
         regeneratingInsightIndex = index
         defer { regeneratingInsightIndex = nil }
 
         do {
-            // Passing every current insight keeps the new one from repeating any of them; the same focus keeps it in the user's ranked order.
-            let replacement = try await foundationModelService.generateInsight(from: answers, avoiding: currentInsights, focusingOn: index)
+            guard let replacement = try await generateUnrepeatedInsight(focusingOn: index, avoiding: currentInsights + replacedInsights) else {
+                activeAlert = AlertContext.customError("We couldn't come up with a different insight right now. Please try again.")
+                return false
+            }
+            replacedInsights.append(currentInsights[index])
             var updatedInsights = currentInsights
             updatedInsights[index] = replacement
             insights = OnboardingInsights(insights: updatedInsights)
-            regenerationCounts[index, default: 0] += 1
             HapticManager.shared.triggerNotification(type: .success)
+            return true
         } catch {
             activeAlert = AlertContext.customError("We couldn't write a new insight right now. Please try again.")
+            return false
         }
+    }
+
+    /// Rewrites any insight that repeats an earlier one (which happens when short answer lists give two insights the same focus) or whose body talks about what the user chose.
+    private func replacingRepeats(in generated: [Insight]) async -> [Insight] {
+        var kept: [Insight] = []
+        for (index, insight) in generated.enumerated() {
+            guard kept.contains(where: insight.repeats) || insight.mentionsAnswers else {
+                kept.append(insight)
+                continue
+            }
+            // Avoids the later insights too, so the rewrite doesn't match one that comes after it.
+            let others = kept + generated.dropFirst(index + 1)
+            // Keeps the original when the rewrite fails or nothing better comes back, since the first insights already worked.
+            let rewrite = try? await generateUnrepeatedInsight(focusingOn: index, avoiding: others)
+            kept.append(rewrite.flatMap { $0 } ?? insight)
+        }
+        return kept
+    }
+
+    /// Asks the model until its insight doesn't repeat one already shown and its body doesn't talk about the user's choices (both checked on the device, since the model sometimes ignores the prompt).
+    /// After `maxGenerationAttempts` tries it settles for the first new reminder even if its body talks about their choices, or returns nil if every reminder was a repeat.
+    private func generateUnrepeatedInsight(focusingOn index: Int, avoiding shownInsights: [Insight]) async throws -> Insight? {
+        var avoided = shownInsights
+        var fallback: Insight?
+        // The same focus keeps the new insight in the user's ranked order; a focus shared with an earlier insight is dropped, so the model covers answers the others don't.
+        let focusIndex = answers.hasOwnFocus(at: index) ? index : nil
+        for _ in 0..<Self.maxGenerationAttempts {
+            let insight = try await foundationModelService.generateInsight(from: answers, avoiding: avoided, focusingOn: focusIndex, context: .empty)
+            if shownInsights.contains(where: insight.repeats) {
+                avoided.append(insight)
+                continue
+            }
+            if !insight.mentionsAnswers { return insight }
+            fallback = fallback ?? insight
+        }
+        return fallback
     }
 
     /// Saves the name, answers and insights to Firestore; returns true if it worked, so the view knows to leave onboarding.

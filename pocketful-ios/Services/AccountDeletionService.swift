@@ -6,7 +6,7 @@ protocol AccountDeletionServicing {
     func deleteAllData(uid: String) async throws
 }
 
-/// Deletes everything a user has stored: voice recordings in Cloud Storage, every Firestore doc under `users/{uid}`, and this device's copies.
+/// Deletes everything a user has stored: voice recordings in Cloud Storage, every Firestore doc under `users/{uid}`, their insight reports, and this device's copies.
 ///
 /// Safe to run again after a failure, since anything already deleted is skipped.
 final class AccountDeletionService: AccountDeletionServicing {
@@ -50,6 +50,11 @@ final class AccountDeletionService: AccountDeletionServicing {
             documents += try await user.collection(collection).getDocuments().documents.map(\.reference)
         }
         documents.append(user)
+        // Reports live in their own top-level collection, so they're found by the uid saved on each one.
+        documents += try await db.collection(Constants.FirestorePaths.insightReports)
+            .whereField(Constants.FirestorePaths.uidField, isEqualTo: uid)
+            .getDocuments()
+            .documents.map(\.reference)
         try await deleteInBatches(documents)
 
         thoughtStorage.delete(uid: uid)

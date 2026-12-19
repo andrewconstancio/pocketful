@@ -3,6 +3,8 @@ import SwiftUI
 /// Draws the tree for the current camera position, with a small card for each reflection that grows with the tree as the user zooms in.
 struct TreeCanvasView: View, Animatable {
     let layout: TreeLayout
+    /// Decides which extras (flowers, butterflies, animals, birds) show around the tree.
+    let stage: TreeStage
     var camera: TreeCamera
     let onOpenReflection: (TreeReflection) -> Void
 
@@ -30,12 +32,14 @@ struct TreeCanvasView: View, Animatable {
         GeometryReader { proxy in
             let viewport = TreeViewport(size: proxy.size, bounds: layout.bounds, camera: camera)
             ZStack {
-                TreeSceneryView(viewport: viewport)
+                TreeSceneryView(viewport: viewport, showsBirds: stage.showsBirds)
                 Canvas { context, _ in
                     drawTree(in: context, viewport: viewport)
                 }
-                TreeCrittersView(viewport: viewport)
-                TreeWildlifeView(viewport: viewport)
+                if stage.showsCritters {
+                    TreeCrittersView(viewport: viewport)
+                }
+                TreeWildlifeView(viewport: viewport, showsButterflies: stage.showsButterflies, showsPetals: stage.showsFlowers)
                 cards(viewport: viewport)
             }
         }
@@ -66,8 +70,10 @@ struct TreeCanvasView: View, Animatable {
         if camera.scale >= 2 {
             context.stroke(layout.leafVeinsPath, with: .color(.stemGreen.opacity(0.6)), lineWidth: 0.8)
         }
-        context.fill(layout.petalsPath, with: .color(.flowerPetal))
-        context.fill(layout.flowerCentersPath, with: .color(.flowerCenter))
+        if stage.showsFlowers {
+            context.fill(layout.petalsPath, with: .color(.flowerPetal))
+            context.fill(layout.flowerCentersPath, with: .color(.flowerCenter))
+        }
     }
 
     private func cards(viewport: TreeViewport) -> some View {

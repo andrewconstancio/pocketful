@@ -13,6 +13,19 @@ struct OnboardingInsightsView: View {
     /// Used to go back to the generating screen to try again.
     @Environment(AppRouter.self) private var router
 
+    /// Makes the report sheet's view model.
+    private let dependencies: AppDependencies
+
+    /// The position of the insight the report sheet is open for, or `nil` when it's closed.
+    @State private var reportingInsightIndex: Int?
+
+    /// Set once a report is sent, so the insight is rewritten after the sheet closes; alerts can't show while the sheet is up.
+    @State private var reportedInsightIndex: Int?
+
+    init(dependencies: AppDependencies) {
+        self.dependencies = dependencies
+    }
+
     var body: some View {
         @Bindable var session = session
 
@@ -37,6 +50,32 @@ struct OnboardingInsightsView: View {
                 tryAgainButton
             }
         }
+        .sheet(isPresented: isReportSheetShowing, onDismiss: replaceReportedInsight) {
+            if let index = reportingInsightIndex,
+               let insights = viewModel.insights?.insights,
+               insights.indices.contains(index) {
+                ReportInsightView(viewModel: dependencies.makeReportInsightViewModel(insight: insights[index]) {
+                    reportedInsightIndex = index
+                })
+            }
+        }
+    }
+
+    /// Open while there's an insight to report; closing the sheet clears it.
+    private var isReportSheetShowing: Binding<Bool> {
+        Binding(
+            get: { reportingInsightIndex != nil },
+            set: { isShowing in
+                if !isShowing { reportingInsightIndex = nil }
+            }
+        )
+    }
+
+    /// Rewrites the insight that was just reported; does nothing if the sheet closed without sending.
+    private func replaceReportedInsight() {
+        guard let index = reportedInsightIndex else { return }
+        reportedInsightIndex = nil
+        Task { await viewModel.replaceReportedInsight(at: index) }
     }
 
     private var title: some View {
@@ -72,11 +111,15 @@ struct OnboardingInsightsView: View {
                         insight: insights.insights[index],
                         regenerationsLeft: viewModel.regenerationsLeft(at: index),
                         isRegenerating: viewModel.regeneratingInsightIndex == index,
-                        isRegenerateDisabled: isBusy
-                    ) {
-                        HapticManager.shared.triggerImpact(style: .light)
-                        Task { await viewModel.regenerateInsight(at: index) }
-                    }
+                        isRegenerateDisabled: isBusy,
+                        onRegenerate: {
+                            HapticManager.shared.triggerImpact(style: .light)
+                            Task { await viewModel.regenerateInsight(at: index) }
+                        },
+                        onReport: {
+                            reportingInsightIndex = index
+                        }
+                    )
                 }
             }
             .padding(.vertical, 4)
@@ -155,6 +198,8 @@ private struct InsightCard: View {
 
     let onRegenerate: () -> Void
 
+    let onReport: () -> Void
+
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 12) {
@@ -174,14 +219,34 @@ private struct InsightCard: View {
 
             Spacer().frame(height: 10)
 
-            if regenerationsLeft > 0 {
-                regenerateButton
-                    .frame(maxWidth: .infinity, alignment: .trailing)
+            HStack {
+                reportButton
+                Spacer()
+                if regenerationsLeft > 0 {
+                    regenerateButton
+                }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(20)
         .background(.textPrimary.opacity(0.06), in: .rect(cornerRadius: 20))
+    }
+
+    /// Opens the report sheet; disabled while any card is being rewritten, since only one insight is rewritten at a time.
+    private var reportButton: some View {
+        Button(action: onReport) {
+            HStack(spacing: 6) {
+                Image(systemName: "flag")
+                Text("Report")
+            }
+            .font(.system(size: 15, weight: .medium))
+            .foregroundStyle(.textPrimary.opacity(0.5))
+            .frame(minHeight: 44)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .disabled(isRegenerateDisabled)
+        .opacity(isRegenerateDisabled ? 0.4 : 1)
     }
 
     /// Shows a spinner in place of the arrow while the new insight is being written.
@@ -211,7 +276,7 @@ private struct InsightCard: View {
     let viewModel = OnBoardingViewModel(authService: PreviewAuthService(userID: "preview"), foundationModelService: PreviewFoundationModelService(), userService: PreviewUserService())
 
     NavigationStack {
-        OnboardingInsightsView()
+        OnboardingInsightsView(dependencies: AppDependencies(authService: PreviewAuthService(userID: "preview"), insightReportsService: PreviewInsightReportsService()))
     }
     .environment(viewModel)
     .environment(AppRouter())
@@ -223,7 +288,7 @@ private struct InsightCard: View {
     let viewModel = OnBoardingViewModel(authService: PreviewAuthService(userID: "preview"), foundationModelService: PreviewFoundationModelService(shouldFail: true), userService: PreviewUserService())
 
     NavigationStack {
-        OnboardingInsightsView()
+        OnboardingInsightsView(dependencies: AppDependencies(authService: PreviewAuthService(userID: "preview"), insightReportsService: PreviewInsightReportsService()))
     }
     .environment(viewModel)
     .environment(AppRouter())

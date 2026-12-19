@@ -33,7 +33,7 @@ struct Insight: Encodable, Equatable, Hashable {
     @Guide(description: "One plain, positive instruction of one to four words that the user can repeat to themselves during the day, like 'Slow down' or 'Get outside'. A single phrase: no comma and no second part.")
     let reminder: String
 
-    @Guide(description: "Two or three short, uplifting sentences, under 50 words total, in plain words, speaking to the user as 'you'. Every sentence must make sense on its own. Name the answers this insight connects and why focusing on them helps, and mention one of the things that helps them feel best when it fits.")
+    @Guide(description: "Three or four warm sentences, 45 to 70 words total, in plain words, speaking to the user as 'you'. Every sentence must make sense on its own. Talk about moments from their everyday life as if you already know them, never about what they chose or answered. Say why this matters for them, then suggest one small, concrete thing they could do today using one of the things that helps them feel best. Never repeat a phrase.")
     let body: String
 
     @Guide(description: "The icon that best matches the feeling of this reminder.")
@@ -79,6 +79,32 @@ extension Insight {
         // The exact check catches reminders made only of common words, like "Be you", which have no key words.
         let sameReminder = reminder.lowercased().trimmingCharacters(in: .whitespaces) == other.reminder.lowercased().trimmingCharacters(in: .whitespaces)
         return sameReminder || !reminderKeyWords.isDisjoint(with: other.reminderKeyWords)
+    }
+
+    /// How many words in a row two bodies must share to count as copied wording.
+    private static let copiedPhraseWordCount = 8
+
+    /// True when the reminders are similar or the bodies share a run of words, since the model sometimes copies sentences from the insights it's shown.
+    func repeats(_ other: Insight) -> Bool {
+        hasSimilarReminder(to: other) || !bodyPhrases.isDisjoint(with: other.bodyPhrases)
+    }
+
+    /// Every run of `copiedPhraseWordCount` words in the body, lowercased and without punctuation.
+    private var bodyPhrases: Set<String> {
+        let words = body.lowercased().split { !$0.isLetter && $0 != "'" && $0 != "\u{2019}" }.map(String.init)
+        guard words.count >= Self.copiedPhraseWordCount else { return [] }
+        return Set((0...(words.count - Self.copiedPhraseWordCount)).map {
+            words[$0..<($0 + Self.copiedPhraseWordCount)].joined(separator: " ")
+        })
+    }
+
+    /// Matches the body talking about the user's onboarding choices, like "You've said" or "You mentioned", which the model writes despite being told not to.
+    private static let answerTalkPattern = #/\byou(?:'ve| have| often)? (?:said|say|mentioned|answered|picked|chose|chosen|selected|shared|told)\b|\byour answers\b|\bonboarding\b/#.ignoresCase()
+
+    /// True when the body talks about what the user chose instead of about their life.
+    var mentionsAnswers: Bool {
+        // Curly apostrophes are made straight so "You’ve said" matches too.
+        body.replacing("\u{2019}", with: "'").contains(Self.answerTalkPattern)
     }
 
     /// The reminder's meaningful words, cut to their first four letters so "slow" and "slowly" match.

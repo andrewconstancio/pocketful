@@ -16,6 +16,9 @@ struct TreeView: View {
     /// The drag distance at the last gesture update, for the same reason.
     @State private var lastDragTranslation: CGSize = .zero
 
+    /// Fades the stage card in without scaling it when Reduce Motion is on.
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     init(dependencies: AppDependencies) {
         _viewModel = State(initialValue: dependencies.makeTreeViewModel())
     }
@@ -25,7 +28,7 @@ struct TreeView: View {
         VStack(spacing: 0) {
             header
             GeometryReader { proxy in
-                TreeCanvasView(layout: viewModel.layout, camera: camera) { reflection in
+                TreeCanvasView(layout: viewModel.layout, stage: viewModel.stage, camera: camera) { reflection in
                     router.treePath.append(TreeRoute.insightDetail(reflection.savedInsight, highlightedReflectionID: reflection.id))
                 }
                 // Only the tree blurs while loading; the stats and zoom buttons stay sharp.
@@ -64,10 +67,25 @@ struct TreeView: View {
                     VStack(alignment: .leading, spacing: 6) {
                         reflectionCount
                         waterPointsTotal
+                        TreeStageProgressView(stage: viewModel.stage, waterPoints: viewModel.waterPoints)
+                            .padding(.top, 4)
                     }
+                    .padding(14)
+                    // A soft card so the stats stay readable over the branches.
+                    .background(.appBackground.opacity(0.9), in: RoundedRectangle(cornerRadius: 18))
+                    .shadow(color: .black.opacity(0.08), radius: 10, y: 4)
                     .padding(.horizontal)
                     .padding(.top, 4)
                 }
+                .overlay {
+                    if let stage = viewModel.newlyReachedStage {
+                        TreeStageUnlockedView(stage: stage) {
+                            viewModel.dismissNewStage()
+                        }
+                        .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.9)))
+                    }
+                }
+                .animation(.spring(duration: 0.4), value: viewModel.newlyReachedStage)
             }
             // Block touches until reflections finish loading, then fade the tree into focus.
             .allowsHitTesting(!viewModel.isLoading)

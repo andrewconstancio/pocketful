@@ -183,6 +183,7 @@ struct AddInsightView: View {
         authService: PreviewAuthService(userID: "preview"),
         foundationModelService: PreviewFoundationModelService(),
         insightsService: PreviewInsightsService(),
+        dailyThoughtService: PreviewDailyThoughtService(),
         userService: PreviewUserService(),
         existingInsights: [],
         onInsightSaved: { _ in }

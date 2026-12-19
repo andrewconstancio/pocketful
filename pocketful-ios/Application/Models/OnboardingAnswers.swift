@@ -25,6 +25,12 @@ struct OnboardingAnswers: Codable {
         return promptAnswersText + "\n\nFocus: \(focusText(forInsightAt: focusIndex))"
     }
 
+    /// The prompt for the first insights: the answers plus one numbered focus per insight, in the user's ranked order.
+    func promptTextWithFocuses(count: Int) -> String {
+        let focusLines = (0..<count).map { "\($0 + 1). \(focusText(forInsightAt: $0))" }
+        return promptAnswersText + "\n\nFocuses:\n" + focusLines.joined(separator: "\n")
+    }
+
     /// The answers as plain lines of text; each list is in the order the user ranked it.
    var promptAnswersText: String {
         var lines: [String] = []
@@ -36,9 +42,15 @@ struct OnboardingAnswers: Codable {
         lines.append("Helps them feel best, most important first: \(helpsBest.map(\.title).joined(separator: ", "))")
         // Left out when the user has turned off letting the model read what they write.
         if let ownWords, UserDefaults.standard.personalizesWithUserText {
-            lines.append("What they want from Pocketful, in their own words:\n\"\"\"\n\(ownWords)\n\"\"\"")
+            lines.append("What they want from this app, in their own words:\n\"\"\"\n\(ownWords)\n\"\"\"")
         }
         return lines.joined(separator: "\n")
+    }
+
+    /// False when the answers ranked at `index` match an earlier position's, which happens when the lists are shorter than `index + 1` answers.
+    func hasOwnFocus(at index: Int) -> Bool {
+        let focus = focusText(forInsightAt: index)
+        return !(0..<index).contains { focusText(forInsightAt: $0) == focus }
     }
 
     /// What one insight should center on: the answer ranked at `index` in each list, or the top answer when a list is shorter.

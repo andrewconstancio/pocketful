@@ -11,6 +11,7 @@ protocol DailyThoughtServicing {
     func replaceTodaysThought(uid: String, insights: [SavedInsight]) async throws -> DailyThought
     func newThoughtsLeftToday(uid: String) -> Int
     func recordReflection(on savedInsight: SavedInsight, input: ReflectionInput, uid: String) async
+    func personalContext(uid: String) -> PersonalContext
 }
 
 /// What the user reflected with, so a note can be made from it.
@@ -88,23 +89,15 @@ final class DailyThoughtService: DailyThoughtServicing {
     /// Saves the thought as today's along with `newThoughtCount`, how many new ones the user has asked for today.
     private func writeTodaysThought(uid: String, insights: [SavedInsight], newThoughtCount: Int) async throws -> DailyThought {
         var saved = storage.load(uid: uid)
-        var modelInsights = insights
-        var reflections = saved.reflectionNotes
-        var learnedSummary = saved.learnedSummary
-        // With personalizing off, nothing the user wrote reaches the model.
-        if !isPersonalizing {
-            learnedSummary = nil
-            modelInsights = insights.filter { !$0.isUserWritten }
-            reflections = reflections
-                .filter { $0.insightIsUserWritten != true }
-                .map { ReflectionNote(insightReminder: $0.insightReminder) }
-        }
+        let context = Self.modelSafeContext(from: saved, isPersonalizing: isPersonalizing)
+        // With personalizing off, insights the user wrote stay off the model too.
+        let modelInsights = isPersonalizing ? insights : insights.filter { !$0.isUserWritten }
         guard !modelInsights.isEmpty else { throw FoundationModelError.emptyResponse }
 
         let thought = try await foundationModelService.generateDailyThought(
             from: modelInsights,
-            reflections: reflections,
-            learnedSummary: learnedSummary,
+            reflections: context.reflections,
+            learnedSummary: context.learnedSummary,
             avoiding: Array(saved.recentThoughtTexts.suffix(Self.recentThoughtsInPrompt))
         )
         // Rejects an exact repeat of a recent thought, since the model sometimes ignores the prompt.
@@ -119,6 +112,22 @@ final class DailyThoughtService: DailyThoughtServicing {
         saved.recentThoughtTexts = Array((saved.recentThoughtTexts + [thought.thought]).suffix(Self.recentThoughtLimit))
         try storage.save(saved, uid: uid)
         return thought
+    }
+
+    /// What the user has shared in reflections, safe to send to the model, for writing new insights that fit them.
+    func personalContext(uid: String) -> PersonalContext {
+        Self.modelSafeContext(from: storage.load(uid: uid), isPersonalizing: isPersonalizing)
+    }
+
+    /// With personalizing off, nothing the user wrote reaches the model: only which model-written insights they reflected on.
+    private static func modelSafeContext(from saved: SavedThoughts, isPersonalizing: Bool) -> PersonalContext {
+        guard !isPersonalizing else {
+            return PersonalContext(learnedSummary: saved.learnedSummary, reflections: saved.reflectionNotes)
+        }
+        let reflections = saved.reflectionNotes
+            .filter { $0.insightIsUserWritten != true }
+            .map { ReflectionNote(insightReminder: $0.insightReminder) }
+        return PersonalContext(learnedSummary: nil, reflections: reflections)
     }
 
     /// Notes which insight was reflected on, plus a short summary of what they said when personalizing is on, so the next thought is written with it in mind.
@@ -206,5 +215,6 @@ final class PreviewDailyThoughtService: DailyThoughtServicing {
     func replaceTodaysThought(uid: String, insights: [SavedInsight]) async throws -> DailyThought { .preview }
     func newThoughtsLeftToday(uid: String) -> Int { Constants.Limits.newThoughtsPerDay }
     func recordReflection(on savedInsight: SavedInsight, input: ReflectionInput, uid: String) async {}
+    func personalContext(uid: String) -> PersonalContext { .empty }
 }
 #endif

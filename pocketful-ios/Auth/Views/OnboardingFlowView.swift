@@ -11,8 +11,12 @@ struct OnboardingFlowView: View {
 
     /// Created when the flow appears, so it starts fresh after every sign-out.
     @State private var onboardingViewModel: OnBoardingViewModel
+
+    /// Passed to the insights screen, which makes the report sheet's view model.
+    private let dependencies: AppDependencies
     
     init(dependencies: AppDependencies) {
+        self.dependencies = dependencies
         _onboardingViewModel = State(initialValue: dependencies.makeOnboardingViewModel())
     }
     
@@ -26,7 +30,7 @@ struct OnboardingFlowView: View {
                     case .generatingInsights:
                         OnboardingGeneratingInsightsView()
                     case .insights:
-                        OnboardingInsightsView()
+                        OnboardingInsightsView(dependencies: dependencies)
                     }
                 }
         }

@@ -24,6 +24,9 @@ final class AddInsightViewModel {
     private let foundationModelService: FoundationModelServicing
     private let insightsService: InsightsServicing
 
+    /// Reads what the user has shared in reflections, so new insights can build on it.
+    private let dailyThoughtService: DailyThoughtServicing
+
     /// Reads the saved onboarding answers that AI insights are based on.
     private let userService: UserServicing
 
@@ -66,6 +69,7 @@ final class AddInsightViewModel {
         authService: AuthServicing,
         foundationModelService: FoundationModelServicing,
         insightsService: InsightsServicing,
+        dailyThoughtService: DailyThoughtServicing,
         userService: UserServicing,
         existingInsights: [SavedInsight],
         onInsightSaved: @escaping (SavedInsight) -> Void
@@ -73,6 +77,7 @@ final class AddInsightViewModel {
         self.authService = authService
         self.foundationModelService = foundationModelService
         self.insightsService = insightsService
+        self.dailyThoughtService = dailyThoughtService
         self.userService = userService
         self.existingInsights = existingInsights
         self.onInsightSaved = onInsightSaved
@@ -95,7 +100,8 @@ final class AddInsightViewModel {
                 activeAlert = AlertContext.customError("We couldn't find your onboarding answers to base an insight on.")
                 return
             }
-            guard let insight = try await generateNewInsight(from: onboardingAnswers) else {
+            let context = dailyThoughtService.personalContext(uid: uid)
+            guard let insight = try await generateNewInsight(from: onboardingAnswers, context: context) else {
                 activeAlert = AlertContext.customError("We couldn't come up with a new insight right now. Try again, or write your own.")
                 return
             }
@@ -111,21 +117,25 @@ final class AddInsightViewModel {
         }
     }
 
-    /// Asks the model until its reminder isn't similar to one the user already has (checked on the device), or returns nil after `maxGenerationAttempts` tries.
-    private func generateNewInsight(from answers: OnboardingAnswers) async throws -> Insight? {
+    /// Asks the model until its insight doesn't repeat one the user already has and its body doesn't talk about their choices (both checked on the device).
+    /// After `maxGenerationAttempts` tries it settles for the first new reminder even if its body talks about their choices, or returns nil if every reminder was a repeat.
+    private func generateNewInsight(from answers: OnboardingAnswers, context: PersonalContext) async throws -> Insight? {
         let takenInsights = existingInsights.map(\.insight) + generatedInsights
         // Insights the user wrote are left out, so their own words never reach the model.
         var avoided = existingInsights.filter { !$0.isUserWritten }.map(\.insight) + generatedInsights
+        var fallback: Insight?
 
         for _ in 0..<Self.maxGenerationAttempts {
-            let insight = try await foundationModelService.generateInsight(from: answers, avoiding: avoided, focusingOn: nil)
-            if !takenInsights.contains(where: insight.hasSimilarReminder) {
-                return insight
+            let insight = try await foundationModelService.generateInsight(from: answers, avoiding: avoided, focusingOn: nil, context: context)
+            if takenInsights.contains(where: insight.repeats) {
+                // The repeat was written by the model, so it's safe to show it back and steer the next try away from it.
+                avoided.append(insight)
+                continue
             }
-            // The repeat was written by the model, so it's safe to show it back and steer the next try away from it.
-            avoided.append(insight)
+            if !insight.mentionsAnswers { return insight }
+            fallback = fallback ?? insight
         }
-        return nil
+        return fallback
     }
 
     /// Saves the form to Firestore; returns true if it worked, so the sheet knows to close.

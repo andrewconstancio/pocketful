@@ -13,6 +13,14 @@ final class TreeViewModel {
     /// Total water points earned from reflections.
     private(set) var waterPoints = 0
 
+    /// The tree's named stage, worked out from water points.
+    var stage: TreeStage {
+        TreeStage(waterPoints: waterPoints)
+    }
+
+    /// Set when the tree has reached a stage the user hasn't been shown yet, so the view can celebrate it once.
+    private(set) var newlyReachedStage: TreeStage?
+
     /// True while reflections are loading, so the view can blur the tree until it's ready.
     private(set) var isLoading = false
 
@@ -67,8 +75,24 @@ final class TreeViewModel {
             // The user ID is the seed, so each person gets their own tree shape that stays the same between launches.
             layout = TreeLayout(seedText: uid, reflections: reflections, grownSlotCount: max(savedSlotCount, highestSlot + 1))
             waterPoints = try await reflectionsService.fetchWaterPoints(uid: uid)
+            checkForNewStage(uid: uid)
         } catch {
             activeAlert = AlertContext.customError("We couldn't load your tree. Check your connection and try again.")
         }
+    }
+
+    func dismissNewStage() {
+        newlyReachedStage = nil
+    }
+
+    /// Compares the current stage to the last one celebrated on this device, then saves the current one.
+    private func checkForNewStage(uid: String) {
+        let key = Constants.DefaultsKeys.celebratedTreeStagePrefix + uid
+        let savedRawValue = UserDefaults.standard.object(forKey: key) as? Int
+        UserDefaults.standard.set(max(stage.rawValue, savedRawValue ?? 0), forKey: key)
+
+        // Nothing saved means this is the first load on this device, so the user's existing stage isn't treated as new.
+        guard let savedRawValue, stage.rawValue > savedRawValue else { return }
+        newlyReachedStage = stage
     }
 }

@@ -49,6 +49,15 @@ struct ReflectionNote: Codable, Equatable {
     }
 }
 
+/// What the user has shared in their reflections, so new insights can build on it.
+struct PersonalContext {
+    let learnedSummary: String?
+    let reflections: [ReflectionNote]
+
+    /// No reflections yet, like during onboarding.
+    static let empty = PersonalContext(learnedSummary: nil, reflections: [])
+}
+
 /// A few sentences about the patterns in the user's reflections over time, rewritten every week or so.
 @Generable
 struct GeneratedLearnedSummary {
